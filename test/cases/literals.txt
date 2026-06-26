@@ -1,0 +1,144 @@
+# Empty program
+
+==>
+
+Program
+
+# Identifier
+
+foo
+
+==>
+
+Program(Identifier)
+
+# Decimal integer
+
+42
+
+==>
+
+Program(Integer)
+
+# Binary integer
+
+0b1010
+
+==>
+
+Program(Integer)
+
+# Octal integer
+
+0o77
+
+==>
+
+Program(Integer)
+
+# Hex integer
+
+0xff
+
+==>
+
+Program(Integer)
+
+# Float with decimal
+
+1.5
+
+==>
+
+Program(Float)
+
+# Float with exponent
+
+1e3
+
+==>
+
+Program(Float)
+
+# Float with decimal and exponent
+
+1.5e3
+
+==>
+
+Program(Float)
+
+# Float starting with dot
+
+.5
+
+==>
+
+Program(Float)
+
+# Float with p exponent
+
+1p32
+
+==>
+
+Program(Float)
+
+# Standard string
+
+"hello"
+
+==>
+
+Program(String)
+
+# String with escape
+
+"hello\nworld"
+
+==>
+
+Program(String)
+
+# Line comment
+
+-- this is a comment
+42
+
+==>
+
+Program(LineComment, Integer)
+
+# Block comment
+
+-* this is a comment *-
+42
+
+==>
+
+Program(BlockComment, Integer)
+
+# Triple-slash string
+
+///hello world///
+
+==>
+
+Program(TripleSlashString)
+
+# Multiple statements via newline
+
+42
+"hello"
+
+==>
+
+Program(Integer, String)
+
+# Multiple statements via semicolon
+
+42; "hello"
+
+==>
+
+Program(Integer, String)

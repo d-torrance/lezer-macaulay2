@@ -1,0 +1,167 @@
+# If then
+
+if a then b
+
+==>
+
+Program(IfExpr(if, Identifier, ThenClause(then, Identifier)))
+
+# If then else
+
+if a then b else c
+
+==>
+
+Program(IfExpr(if, Identifier, ThenClause(then, Identifier), ElseClause(else, Identifier)))
+
+# Dangling else attaches to inner if
+
+if a then if b then c else d
+
+==>
+
+Program(IfExpr(if, Identifier,
+  ThenClause(then,
+    IfExpr(if, Identifier,
+      ThenClause(then, Identifier),
+      ElseClause(else, Identifier)))))
+
+# Control construct as a binary right operand (no parens needed)
+
+1 + if p then a else b
+
+==>
+
+Program(BinaryExpr(Integer,
+  IfExpr(if, Identifier,
+    ThenClause(then, Identifier),
+    ElseClause(else, Identifier))))
+
+# Clause bodies bind looser than operators (extend right)
+
+if x then y else z + w
+
+==>
+
+Program(IfExpr(if, Identifier,
+  ThenClause(then, Identifier),
+  ElseClause(else, BinaryExpr(Identifier, Identifier))))
+
+# A parenthesized control construct can be a left operand
+
+(if x then y else z) + w
+
+==>
+
+Program(BinaryExpr(
+  ParenExpr(IfExpr(if, Identifier,
+    ThenClause(then, Identifier),
+    ElseClause(else, Identifier))),
+  Identifier))
+
+# Control construct as a lambda body
+
+x -> if c then a else b
+
+==>
+
+Program(BinaryExpr(Identifier,
+  IfExpr(if, Identifier,
+    ThenClause(then, Identifier),
+    ElseClause(else, Identifier))))
+
+# While do
+
+while a do b
+
+==>
+
+Program(WhileExpr(while, Identifier, LoopBody(DoClause(do, Identifier))))
+
+# While list do
+
+while a list b do c
+
+==>
+
+Program(WhileExpr(while, Identifier,
+  LoopBody(ListClause(list, Identifier), DoClause(do, Identifier))))
+
+# For from to do
+
+for i from 1 to 10 do f
+
+==>
+
+Program(ForExpr(for, Identifier,
+  FromClause(from, Integer), ToClause(to, Integer),
+  LoopBody(DoClause(do, Identifier))))
+
+# For in list
+
+for i in L list f
+
+==>
+
+Program(ForExpr(for, Identifier,
+  InClause(in, Identifier),
+  LoopBody(ListClause(list, Identifier))))
+
+# Try then else
+
+try f then g else h
+
+==>
+
+Program(TryExpr(try, Identifier,
+  ThenClause(then, Identifier), ElseClause(else, Identifier)))
+
+# Try except do
+
+try f except e do g
+
+==>
+
+Program(TryExpr(try, Identifier,
+  ExceptClause(except, Identifier), DoClause(do, Identifier)))
+
+# New of from
+
+new T of A from B
+
+==>
+
+Program(NewExpr(new, Identifier,
+  OfClause(of, Identifier), FromClause(from, Identifier)))
+
+# Quote symbol
+
+symbol x
+
+==>
+
+Program(QuoteExpr(symbol, Identifier))
+
+# Bare return
+
+return
+
+==>
+
+Program(DebugExpr(return))
+
+# Debug keyword operand extends right
+
+return f x
+
+==>
+
+Program(DebugExpr(return, Application(Identifier, Identifier)))
+
+# Bare return in a sequence
+
+(return; x)
+
+==>
+
+Program(ParenExpr(DebugExpr(return), Identifier))

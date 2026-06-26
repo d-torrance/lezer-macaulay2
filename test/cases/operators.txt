@@ -1,0 +1,335 @@
+# Addition
+
+a + b
+
+==>
+
+Program(BinaryExpr(Identifier, Identifier))
+
+# Subtraction
+
+a - b
+
+==>
+
+Program(BinaryExpr(Identifier, Identifier))
+
+# Multiplication
+
+a * b
+
+==>
+
+Program(BinaryExpr(Identifier, Identifier))
+
+# Division
+
+a / b
+
+==>
+
+Program(BinaryExpr(Identifier, Identifier))
+
+# Integer division
+
+a // b
+
+==>
+
+Program(BinaryExpr(Identifier, Identifier))
+
+# Modulo
+
+a % b
+
+==>
+
+Program(BinaryExpr(Identifier, Identifier))
+
+# Power
+
+a ^ b
+
+==>
+
+Program(BinaryExpr(Identifier, Identifier))
+
+# Tensor product
+
+a ** b
+
+==>
+
+Program(BinaryExpr(Identifier, Identifier))
+
+# Comparison
+
+a == b
+
+==>
+
+Program(BinaryExpr(Identifier, Identifier))
+
+# Not equal
+
+a != b
+
+==>
+
+Program(BinaryExpr(Identifier, Identifier))
+
+# Less than
+
+a < b
+
+==>
+
+Program(BinaryExpr(Identifier, Identifier))
+
+# Greater than
+
+a > b
+
+==>
+
+Program(BinaryExpr(Identifier, Identifier))
+
+# Assignment
+
+a = b
+
+==>
+
+Program(BinaryExpr(Identifier, Identifier))
+
+# Define
+
+a := b
+
+==>
+
+Program(BinaryExpr(Identifier, Identifier))
+
+# Arrow
+
+a -> b
+
+==>
+
+Program(BinaryExpr(Identifier, Identifier))
+
+# Output
+
+a << b
+
+==>
+
+Program(BinaryExpr(Identifier, Identifier))
+
+# Sequence (comma)
+
+a, b
+
+==>
+
+Program(CommaList(Identifier, Identifier))
+
+# Element access with hash
+
+a # b
+
+==>
+
+Program(BinaryExpr(Identifier, Identifier))
+
+# Element access with dot
+
+a . b
+
+==>
+
+Program(BinaryExpr(Identifier, Identifier))
+
+# Underscore subscript
+
+a _ b
+
+==>
+
+Program(BinaryExpr(Identifier, Identifier))
+
+# Precedence: mult before add
+
+a + b * c
+
+==>
+
+Program(BinaryExpr(Identifier, BinaryExpr(Identifier, Identifier)))
+
+# Precedence: add before comparison
+
+a == b + c
+
+==>
+
+Program(BinaryExpr(Identifier, BinaryExpr(Identifier, Identifier)))
+
+# Precedence: comparison before assignment
+
+a = b == c
+
+==>
+
+Program(BinaryExpr(Identifier, BinaryExpr(Identifier, Identifier)))
+
+# Left-associative addition
+
+a + b + c
+
+==>
+
+Program(BinaryExpr(BinaryExpr(Identifier, Identifier), Identifier))
+
+# Right-associative assignment
+
+a = b = c
+
+==>
+
+Program(BinaryExpr(Identifier, BinaryExpr(Identifier, Identifier)))
+
+# Unary minus
+
+-a
+
+==>
+
+Program(UnaryExpr(Identifier))
+
+# Unary not
+
+not a
+
+==>
+
+Program(UnaryExpr(not, Identifier))
+
+# Postfix factorial
+
+a!
+
+==>
+
+Program(PostfixExpr(Identifier))
+
+# Composition operator
+
+f @@ g
+
+==>
+
+Program(BinaryExpr(Identifier, Identifier))
+
+# And operator
+
+a and b
+
+==>
+
+Program(BinaryExpr(Identifier, and, Identifier))
+
+# Or operator
+
+a or b
+
+==>
+
+Program(BinaryExpr(Identifier, or, Identifier))
+
+# Logical or ??
+
+a ?? b
+
+==>
+
+Program(BinaryExpr(Identifier, Identifier))
+
+# Range
+
+a..b
+
+==>
+
+Program(BinaryExpr(Identifier, Identifier))
+
+# Augmented assignment
+
+a += b
+
+==>
+
+Program(BinaryExpr(Identifier, Identifier))
+
+# Direct sum
+
+a @ b
+
+==>
+
+Program(BinaryExpr(Identifier, Identifier))
+
+# Union
+
+a | b
+
+==>
+
+Program(BinaryExpr(Identifier, Identifier))
+
+# Intersection
+
+a & b
+
+==>
+
+Program(BinaryExpr(Identifier, Identifier))
+
+# Exterior power
+
+a ^^ b
+
+==>
+
+Program(BinaryExpr(Identifier, Identifier))
+
+# Vertical concatenation
+
+a || b
+
+==>
+
+Program(BinaryExpr(Identifier, Identifier))
+
+# Coercion
+
+a : b
+
+==>
+
+Program(BinaryExpr(Identifier, Identifier))
+
+# Return
+
+return a
+
+==>
+
+Program(DebugExpr(return, Identifier))
+
+# Break
+
+break a
+
+==>
+
+Program(DebugExpr(break, Identifier))

@@ -1,0 +1,72 @@
+# Application by adjacency
+
+f x
+
+==>
+
+Program(Application(Identifier, Identifier))
+
+# Application is right-associative
+
+f x y
+
+==>
+
+Program(Application(Identifier, Application(Identifier, Identifier)))
+
+# Application with parenthesized argument
+
+f(x)
+
+==>
+
+Program(Application(Identifier, ParenExpr(Identifier)))
+
+# Application with no-argument call
+
+g()
+
+==>
+
+Program(Application(Identifier, ParenExpr))
+
+# Indexing adjacency with brackets
+
+f[x]
+
+==>
+
+Program(Application(Identifier, BracketExpr(Identifier)))
+
+# Indexing adjacency with angle bars
+
+f<|x|>
+
+==>
+
+Program(Application(Identifier, AngleBarExpr(Identifier)))
+
+# Application binds tighter than multiplication
+
+f * g h
+
+==>
+
+Program(BinaryExpr(Identifier, Application(Identifier, Identifier)))
+
+# Element access binds tighter than application
+
+f # g h
+
+==>
+
+Program(Application(BinaryExpr(Identifier, Identifier), Identifier))
+
+# Adjacency does not cross a newline
+
+a b
+c d
+
+==>
+
+Program(Application(Identifier, Identifier), Application(Identifier, Identifier))

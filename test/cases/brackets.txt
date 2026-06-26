@@ -1,0 +1,55 @@
+# Empty parens
+
+()
+
+==>
+
+Program(ParenExpr)
+
+# Parens with expr
+
+(42)
+
+==>
+
+Program(ParenExpr(Integer))
+
+# Nested parens
+
+((42))
+
+==>
+
+Program(ParenExpr(ParenExpr(Integer)))
+
+# Square brackets
+
+[1; 2; 3]
+
+==>
+
+Program(BracketExpr(Integer, Integer, Integer))
+
+# Curly braces
+
+{x}
+
+==>
+
+Program(BraceExpr(Identifier))
+
+# Angle bar brackets
+
+<| 42 |>
+
+==>
+
+Program(AngleBarExpr(Integer))
+
+# Angle bar with multiple
+
+<| 1; 2 |>
+
+==>
+
+Program(AngleBarExpr(Integer, Integer))

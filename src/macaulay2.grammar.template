@@ -1,0 +1,149 @@
+@top Program { (stmt (sep stmt)* sep?)? }
+
+@external tokens blockCommentTokens from "./tokens.js" { BlockComment }
+@external tokens tripleSlashTokens from "./tokens.js" { TripleSlashString }
+@external tokens shebangTokens from "./tokens.js" { ShebangComment }
+// Adjacency / statement-gap scanner.  Emits:
+//   appSpace      function application by adjacency (`f x`, `f(x)`, M2's SPACE)
+//   appIndex      lower-precedence adjacency before `[` / `<|` (`f[x]`, `f<|x|>`)
+//   sep           statement separator (newline or `;`) when one can be shifted
+// All three are lowercase so they stay out of the syntax tree; `appSpace` is
+// the Lezer analogue of M2's SPACE method key.
+@external tokens gapTokens from "./tokens.js" { appSpace, appIndex, sep }
+
+// `space` includes newlines: a newline that is *not* a statement boundary (e.g.
+// after a binary operator, where `sep` cannot shift) is skipped as a line
+// continuation, exactly like tree-sitter's whitespace `extras`.
+@skip { space | ";" | LineComment | BlockComment | ShebangComment }
+
+// @inject:precedence
+
+// Control constructs are ordinary `expr` alternatives — a single shared
+// nonterminal used for every operand.  This is what keeps the LR table from
+// exploding: the earlier OOMs came from giving operators a SEPARATE
+// right-operand nonterminal (replicating the control subgrammar across all ~23
+// levels) AND from an inverted @precedence order leaving conflicts unresolved.
+// With the correct order (see gen-grammar.js) the constructs sit at the loosest
+// `pctl` level and their clause bodies extend right, so `1 + if p then a else b`
+// is `1 + (if ...)` and `if x then y else z + w` is `if x then y else (z + w)`,
+// while `(if ...) + 1` needs parens.  Builds in ~3.3 GB (npm build caps at 6 GB;
+// npm run check:mem guards at 4.6 GB).
+//
+// A statement (top level or inside brackets) may also be a bare comma sequence,
+// matching M2 where `a, b` builds a Sequence.
+stmt { CommaList | expr }
+
+expr {
+  Identifier |
+  Integer |
+  Float |
+  String |
+  TripleSlashString |
+  ParenExpr |
+  BracketExpr |
+  BraceExpr |
+  AngleBarExpr |
+  BinaryExpr |
+  UnaryExpr |
+  PostfixExpr |
+  Application |
+  IfExpr |
+  WhileExpr |
+  ForExpr |
+  TryExpr |
+  NewExpr |
+  QuoteExpr |
+  DebugExpr
+}
+
+// @inject:operators
+
+Application {
+  expr !p61 appSpace expr |
+  expr !p56 appIndex expr
+}
+
+// Bracketed forms hold either a comma sequence (CommaList) or a `;`/newline
+// separated run of statements — never bare `expr*` juxtaposition (that is what
+// adjacency now expresses).
+listBody { stmt (sep stmt)* sep? }
+CommaList { expr ("," expr)+ }
+
+ParenExpr    { "(" listBody? ")" }
+BracketExpr  { "[" listBody? "]" }
+BraceExpr    { "{" listBody? "}" }
+AngleBarExpr { "<|" listBody? "|>" }
+
+IfExpr {
+  !pctl kw<"if"> expr ThenClause (!trailer ElseClause)?
+}
+
+WhileExpr {
+  !pctl kw<"while"> expr (!trailer WhenClause)? LoopBody
+}
+
+ForExpr {
+  !pctl kw<"for"> Identifier
+  ((!trailer FromClause)? (!trailer ToClause)? | InClause)
+  (!trailer WhenClause)?
+  LoopBody
+}
+
+TryExpr {
+  !pctl kw<"try"> expr (!trailer ThenClause)?
+  (!trailer (ElseClause | ExceptClause DoClause))?
+}
+
+NewExpr {
+  !pctl kw<"new"> expr (!trailer OfClause)? (!trailer FromClause)?
+}
+
+LoopBody  { ListClause (!trailer DoClause)? | DoClause }
+
+ThenClause   { kw<"then"> expr }
+ElseClause   { kw<"else"> expr }
+FromClause   { kw<"from"> expr }
+ToClause     { kw<"to"> expr }
+InClause     { kw<"in"> expr }
+OfClause     { kw<"of"> expr }
+WhenClause   { kw<"when"> expr }
+ListClause   { kw<"list"> expr }
+DoClause     { kw<"do"> expr }
+ExceptClause { kw<"except"> Identifier }
+
+QuoteExpr {
+  (kw<"symbol"> | kw<"global"> | kw<"local"> |
+   kw<"threadLocal"> | kw<"threadVariable">) Identifier
+}
+
+kw<term> { @specialize[@name={term}]<Identifier, term> }
+
+@tokens {
+  // $ added to continuation class per M2 identifier spec
+  Identifier { $[a-zA-Z\x80-￿] ($[a-zA-Z0-9'$\x80-￿])* }
+
+  Integer {
+    $[0-9]+ |
+    "0" $[bB] $[01]+ |
+    "0" $[oO] $[0-7]+ |
+    "0" $[xX] $[0-9a-fA-F]+
+  }
+
+  // Three alternatives so a bare integer never matches Float:
+  //   1. has "." (decimal point, required)
+  //   2. has "p" precision without "."
+  //   3. has "e"/"E" exponent without "." or "p"
+  Float {
+    ($[0-9]+ "." $[0-9]* | "." $[0-9]+) ("p" $[0-9]+)? (("e" | "E") $[+\-]? $[0-9]+)? |
+    $[0-9]+ "p" $[0-9]+ (("e" | "E") $[+\-]? $[0-9]+)? |
+    $[0-9]+ ("e" | "E") $[+\-]? $[0-9]+
+  }
+
+  String { '"' (!["\\] | "\\" _)* '"' }
+
+  LineComment { "--" ![\n]* }
+
+  space { $[ \t\r\n]+ }
+
+  @precedence { LineComment, Float, Integer, "·", "·=", "⊠", "⊠=", "⧢", "⧢=", Identifier, "-", "." }
+}

@@ -1,0 +1,33 @@
+{
+  "name": "lezer-macaulay2",
+  "version": "0.1.0",
+  "description": "Lezer parser for the Macaulay2 language",
+  "type": "module",
+  "main": "dist/index.cjs",
+  "module": "dist/index.js",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    }
+  },
+  "files": ["dist/", "src/"],
+  "scripts": {
+    "generate": "node scripts/gen-grammar.js",
+    "prebuild": "npm run generate",
+    "build": "NODE_OPTIONS=--max-old-space-size=6144 rollup -c rollup.config.js",
+    "check:mem": "node --max-old-space-size=4608 scripts/check-mem.js",
+    "test": "mocha test/test.js",
+    "prepare": "npm run build"
+  },
+  "dependencies": {
+    "@lezer/highlight": "^1.0.0",
+    "@lezer/lr": "^1.0.0"
+  },
+  "devDependencies": {
+    "@lezer/generator": "^1.7.0",
+    "mocha": "^10.0.0",
+    "rollup": "^4.0.0"
+  },
+  "license": "MIT"
+}
