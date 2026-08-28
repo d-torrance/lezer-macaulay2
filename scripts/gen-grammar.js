@@ -32,85 +32,82 @@ function useP(n, assoc = null) {
 const ADJ = opInfo.adjacent           // 61
 const ADJ_IDX = 56                    // golys-specific, matches tree-sitter
 
-// `,` (sequence) is not a binary operator here: it builds a CommaList instead.
+// `,` (sequence) is not a binary operator here: it builds a Sequence node instead.
 const COMMA_PREC = 10
 
 // --- Operator node buckets ---
-// Operators are grouped into a handful of named nodes so `styleTags` can reach
-// them, the way @lezer/python and @lezer/javascript do (ArithOp, CompareOp,
-// LogicOp, BitOp, UpdateOp, ...).  Without a node there is nothing to tag, and a
-// theme such as one-dark -- which colours `t.operator` -- leaves every symbolic
-// operator uncoloured while `and`/`or` (specialized keywords) get a colour.
+// Operators are grouped into named nodes so `styleTags` can reach them: without
+// a node there is nothing to tag, and a theme such as one-dark -- which colours
+// `t.operator` -- would leave every symbolic operator plain.
 //
-// Buckets are keyed by M2 precedence level.  Where a level has no analogue in
-// those languages (the range `..`, coercion `:`, output `<<`, the postfix
-// operators) it gets the generic `Operator` node, still tagged `t.operator`, so
-// everything is coloured consistently.  Every specific operator tag is a CHILD
-// of `t.operator` in @lezer/highlight, so a theme that styles only `t.operator`
-// covers the lot.
+// The groups and their names are Macaulay2's own, taken from the "operators"
+// documentation node (Macaulay2Doc/ov_language.m2) and from the compiler's term
+// "augmented assignment" (d/binding.d, d/lex.d).
 //
-// Word-shaped operators (`and`, `or`, `xor`, `not`) are deliberately NOT wrapped:
-// they are already specialized keyword nodes tagged `t.operatorKeyword`, which is
-// exactly how @lezer/python handles `and`/`or`/`not`.
-const BUCKET = {
-  70: 'DerefOp',                                   // element access, subscripts
-  66: 'ArithOp',  59: 'ArithOp',  58: 'ArithOp',   // composition, direct sum, *
-  57: 'ArithOp',  54: 'ArithOp',  52: 'ArithOp',   // quotient, tensor, cdot
-  50: 'ArithOp',  44: 'ArithOp',                   // additive, exterior power
-  48: 'Operator',                                  // range
-  46: 'BitOp',    42: 'BitOp',    38: 'BitOp',     // intersection, union, concat
-  39: 'Operator',                                  // coercion
-  35: 'CompareOp',
-  31: 'LogicOp',  29: 'LogicOp',  27: 'LogicOp',   // and, xor, or
-  25: 'LogicOp',  23: 'LogicOp',  21: 'LogicOp',   // implications
-  19: 'LogicOp',                                   // entailment
-  18: 'Operator',                                  // output <<
-  13: 'AssignOp',                                  // refined per symbol below
-  // prefix-only levels
-  61: 'DerefOp',  36: 'CompareOp', 34: 'LogicOp',
-  28: 'LogicOp',  26: 'LogicOp',  22: 'LogicOp',  20: 'LogicOp',
-  // postfix levels
-  72: 'Operator', 68: 'Operator', 64: 'Operator',
+// They deliberately do NOT follow @lezer/javascript's ArithOp/BitOp/LogicOp
+// naming, because M2 operators are polymorphic in a way JavaScript's are not.
+// `|` carries 28 methods: `12 | 10` is bitwise-or (14), `"ab" | "cd"` is string
+// concatenation, `{1,2} | {3}` is list concatenation, and Matrix | Matrix is
+// horizontal concatenation.  A syntactic node cannot know the operand types, so
+// no single semantic bucket is right for it.  M2's documentation groups
+// operators by symbol into "arithmetic" and "miscellaneous", which is the
+// type-agnostic grouping a parser can actually honour.
+//
+// (M2 does have bitwise arithmetic -- its docs call `^^` "the bitwise logical
+// exclusive-or" and `~` the bitwise complement -- so the point is polymorphism,
+// not absence.)
+//
+// Word-shaped operators (`and`, `or`, `xor`, `not` -- M2 calls these predicates)
+// are NOT wrapped: they are already specialized keyword nodes tagged
+// t.operatorKeyword, which is how @lezer/python treats and/or/not too.
+const M2_CATEGORIES = {
+  AssignmentOp: ['=', ':=', '<-'],
+  EqualityOp:   ['==', '!=', '===', '=!='],
+  ComparisonOp: ['<', '<=', '>', '>=', '?'],
+  FunctionOp:   ['->', '@@', '\\', '\\\\'],
+  AccessOp:     ['_', '.', '.?', '#', '#?', '@@?'],
+  ArithmeticOp: ['!', '+', '-', '*', '·', '/', '//', '%', '^', '&', '++',
+                 '**', '^**', '⊠', '⧢', '~', '(*)', ':'],
+  FunctorOp:    ['^~', '^!', '^*', '_!', '_*', '|_'],
+  // "miscellaneous operators" and "built in operators" both land in the generic
+  // Operator node; M2 gives neither group a narrower name.
+  Operator:     ['..', '..<', '<<', '>>', '|', '||', '@', '^^', '??', '|-',
+                 '<==>', '===>', '==>', '<===', '<==', '^<', '^<=', '^>', '^>=',
+                 '_<', '_<=', '_>', '_>=', '_~', '=>', ',', ';'],
+}
+const CATEGORY_OF = new Map()
+for (const [node, syms] of Object.entries(M2_CATEGORIES))
+  for (const sym of syms) CATEGORY_OF.set(sym, node)
+
+// Anything left that ends in `=` is an augmented assignment (`+=`, `@@?=`,
+// `^**=`).  The explicit categories are consulted FIRST, because several
+// operators end in `=` without being augmented: `:=` assigns, `<=`/`>=`/`==`
+// compare, and `^<=`/`_>=` are documented operators in their own right.
+function bucketFor(sym) {
+  return CATEGORY_OF.get(sym) || (sym.endsWith('=') ? 'AugmentedAssignmentOp' : 'Operator')
 }
 
-// M2 puts every assignment in one precedence level; python and javascript split
-// plain definition from augmented update, and javascript names the arrow.
-const ARROWS = new Set(['->', '=>'])
-// Spelled out rather than inferred from a trailing `=`: `:=` ends in `=` but
-// defines a symbol, it does not update one, and `>>` sits in the assignment
-// level while actually attaching options to a function.
-const DEFINITIONS = new Set(['=', ':=', '<-'])
-function bucketFor(prec, sym) {
-  if (prec === 13) {
-    if (ARROWS.has(sym)) return 'Arrow'
-    if (DEFINITIONS.has(sym)) return 'AssignOp'
-    if (sym.endsWith('=')) return 'UpdateOp'
-    return 'Operator'
-  }
-  return BUCKET[prec] || 'Operator'
-}
-
-// Split a group's symbols into (bucket -> symbols), keeping word operators out:
+// Split a group's symbols into (node -> symbols), keeping word operators out:
 // they stay bare `kw<...>` alternatives so they remain operatorKeyword nodes.
-function byBucket(prec, syms) {
+function byBucket(syms) {
   const out = new Map()
   for (const sym of syms) {
     if (isWord(sym)) continue
-    const b = bucketFor(prec, sym)
+    const b = bucketFor(sym)
     if (!out.has(b)) out.set(b, [])
     out.get(b).push(sym)
   }
   return out
 }
 
-// Emit `name[@name=Bucket] { ... }` rules for a group and return the pieces to
+// Emit `name[@name=Node] { ... }` rules for a group and return the pieces to
 // reference from the enclosing expression rule.
 function bucketRules(prefix, prec, syms, rules) {
   const refs = []
   for (const sym of syms) if (isWord(sym)) refs.push(tok(sym))
-  for (const [bucket, group] of byBucket(prec, syms)) {
-    const name = `${prefix}${prec}${bucket}`
-    rules.push(`${name}[@name=${bucket}] { ${longestFirst(group).map(tok).join(' | ')} }`)
+  for (const [node, group] of byBucket(syms)) {
+    const name = `${prefix}${prec}${node}`
+    rules.push(`${name}[@name=${node}] { ${longestFirst(group).map(tok).join(' | ')} }`)
     refs.push(name)
   }
   return refs

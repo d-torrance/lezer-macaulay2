@@ -78,7 +78,7 @@
 //
 // A statement (top level or inside brackets) may also be a bare comma sequence,
 // matching M2 where `a, b` builds a Sequence.
-stmt { CommaList | expr }
+stmt { Sequence | expr }
 
 expr {
   Identifier |
@@ -88,9 +88,9 @@ expr {
   String |
   TripleSlashString |
   ParenExpr |
-  BracketExpr |
-  BraceExpr |
-  AngleBarExpr |
+  Array |
+  List |
+  AngleBarList |
   BinaryExpr |
   UnaryExpr |
   PostfixExpr |
@@ -104,96 +104,114 @@ expr {
   DebugExpr
 }
 
-binOp13UpdateOp[@name=UpdateOp] { "<==>=" | "===>=" | "..<=" | "@@?=" | "^**=" | "==>=" | "??=" | "..=" | "@@=" | "**=" | "//=" | "\\\\=" | "^^=" | "++=" | "<<=" | ">>=" | "|_=" | "|-=" | "||=" | "_=" | "-=" | "·=" | "@=" | "*=" | "/=" | "\\=" | "&=" | "%=" | "^=" | "+=" | "|=" | "~=" | "⊠=" | "⧢=" }
-binOp13Arrow[@name=Arrow] { "->" | "=>" }
-binOp13AssignOp[@name=AssignOp] { ":=" | "<-" | "=" }
-binOp13Operator[@name=Operator] { ">>" }
+binOp13AugmentedAssignmentOp[@name=AugmentedAssignmentOp] { "<==>=" | "===>=" | "..<=" | "@@?=" | "^**=" | "==>=" | "??=" | "..=" | "@@=" | "**=" | "//=" | "\\\\=" | "^^=" | "++=" | "<<=" | ">>=" | "|_=" | "|-=" | "||=" | "_=" | "-=" | "·=" | "@=" | "*=" | "/=" | "\\=" | "&=" | "%=" | "^=" | "+=" | "|=" | "~=" | "⊠=" | "⧢=" }
+binOp13FunctionOp[@name=FunctionOp] { "->" }
+binOp13AssignmentOp[@name=AssignmentOp] { ":=" | "<-" | "=" }
+binOp13Operator[@name=Operator] { "=>" | ">>" }
 binOp18Operator[@name=Operator] { "<<" }
-binOp19LogicOp[@name=LogicOp] { "|-" }
-binOp21LogicOp[@name=LogicOp] { "<===" | "===>" }
-binOp23LogicOp[@name=LogicOp] { "<==>" }
-binOp25LogicOp[@name=LogicOp] { "<==" | "==>" }
-binOp27LogicOp[@name=LogicOp] { "??" }
-binOp35CompareOp[@name=CompareOp] { "=!=" | "===" | "!=" | "<=" | "==" | ">=" | "?" | "<" | ">" | "~" }
-binOp38BitOp[@name=BitOp] { "||" }
-binOp39Operator[@name=Operator] { ":" }
-binOp42BitOp[@name=BitOp] { "|" }
-binOp44ArithOp[@name=ArithOp] { "^^" }
-binOp46BitOp[@name=BitOp] { "&" }
+binOp19Operator[@name=Operator] { "|-" }
+binOp21Operator[@name=Operator] { "<===" | "===>" }
+binOp23Operator[@name=Operator] { "<==>" }
+binOp25Operator[@name=Operator] { "<==" | "==>" }
+binOp27Operator[@name=Operator] { "??" }
+binOp35EqualityOp[@name=EqualityOp] { "=!=" | "===" | "!=" | "==" }
+binOp35ComparisonOp[@name=ComparisonOp] { "<=" | ">=" | "?" | "<" | ">" }
+binOp35ArithmeticOp[@name=ArithmeticOp] { "~" }
+binOp38Operator[@name=Operator] { "||" }
+binOp39ArithmeticOp[@name=ArithmeticOp] { ":" }
+binOp42Operator[@name=Operator] { "|" }
+binOp44Operator[@name=Operator] { "^^" }
+binOp46ArithmeticOp[@name=ArithmeticOp] { "&" }
 binOp48Operator[@name=Operator] { "..<" | ".." }
-binOp50ArithOp[@name=ArithOp] { "++" | "-" | "+" }
-binOp52ArithOp[@name=ArithOp] { "·" }
-binOp54ArithOp[@name=ArithOp] { "**" | "⊠" | "⧢" }
-binOp57ArithOp[@name=ArithOp] { "\\\\" | "\\" }
-binOp58ArithOp[@name=ArithOp] { "//" | "*" | "/" | "%" }
-binOp59ArithOp[@name=ArithOp] { "@" }
-binOp66ArithOp[@name=ArithOp] { "@@?" | "@@" }
-binOp70DerefOp[@name=DerefOp] { "_<=" | "_>=" | "^**" | "^<=" | "^>=" | "_<" | "_>" | ".?" | "#?" | "^<" | "^>" | "|_" | "_" | "." | "#" | "^" }
+binOp50ArithmeticOp[@name=ArithmeticOp] { "++" | "-" | "+" }
+binOp52ArithmeticOp[@name=ArithmeticOp] { "·" }
+binOp54ArithmeticOp[@name=ArithmeticOp] { "**" | "⊠" | "⧢" }
+binOp57FunctionOp[@name=FunctionOp] { "\\\\" | "\\" }
+binOp58ArithmeticOp[@name=ArithmeticOp] { "//" | "*" | "/" | "%" }
+binOp59Operator[@name=Operator] { "@" }
+binOp66AccessOp[@name=AccessOp] { "@@?" }
+binOp66FunctionOp[@name=FunctionOp] { "@@" }
+binOp70Operator[@name=Operator] { "_<=" | "_>=" | "^<=" | "^>=" | "_<" | "_>" | "^<" | "^>" }
+binOp70ArithmeticOp[@name=ArithmeticOp] { "^**" | "^" }
+binOp70AccessOp[@name=AccessOp] { ".?" | "#?" | "_" | "." | "#" }
+binOp70FunctorOp[@name=FunctorOp] { "|_" }
 
 BinaryExpr {
-  expr !p13 binOp13UpdateOp expr |
-  expr !p13 binOp13Arrow expr |
-  expr !p13 binOp13AssignOp expr |
+  expr !p13 binOp13AugmentedAssignmentOp expr |
+  expr !p13 binOp13FunctionOp expr |
+  expr !p13 binOp13AssignmentOp expr |
   expr !p13 binOp13Operator expr |
   expr !p18 binOp18Operator expr |
-  expr !p19 binOp19LogicOp expr |
-  expr !p21 binOp21LogicOp expr |
-  expr !p23 binOp23LogicOp expr |
-  expr !p25 binOp25LogicOp expr |
+  expr !p19 binOp19Operator expr |
+  expr !p21 binOp21Operator expr |
+  expr !p23 binOp23Operator expr |
+  expr !p25 binOp25Operator expr |
   expr !p27 kw<"or"> expr |
-  expr !p27 binOp27LogicOp expr |
+  expr !p27 binOp27Operator expr |
   expr !p29 kw<"xor"> expr |
   expr !p31 kw<"and"> expr |
-  expr !p35 binOp35CompareOp expr |
-  expr !p38 binOp38BitOp expr |
-  expr !p39 binOp39Operator expr |
-  expr !p42 binOp42BitOp expr |
-  expr !p44 binOp44ArithOp expr |
-  expr !p46 binOp46BitOp expr |
+  expr !p35 binOp35EqualityOp expr |
+  expr !p35 binOp35ComparisonOp expr |
+  expr !p35 binOp35ArithmeticOp expr |
+  expr !p38 binOp38Operator expr |
+  expr !p39 binOp39ArithmeticOp expr |
+  expr !p42 binOp42Operator expr |
+  expr !p44 binOp44Operator expr |
+  expr !p46 binOp46ArithmeticOp expr |
   expr !p48 binOp48Operator expr |
-  expr !p50 binOp50ArithOp expr |
-  expr !p52 binOp52ArithOp expr |
-  expr !p54 binOp54ArithOp expr |
-  expr !p57 binOp57ArithOp expr |
-  expr !p58 binOp58ArithOp expr |
-  expr !p59 binOp59ArithOp expr |
-  expr !p66 binOp66ArithOp expr |
-  expr !p70 binOp70DerefOp expr
+  expr !p50 binOp50ArithmeticOp expr |
+  expr !p52 binOp52ArithmeticOp expr |
+  expr !p54 binOp54ArithmeticOp expr |
+  expr !p57 binOp57FunctionOp expr |
+  expr !p58 binOp58ArithmeticOp expr |
+  expr !p59 binOp59Operator expr |
+  expr !p66 binOp66AccessOp expr |
+  expr !p66 binOp66FunctionOp expr |
+  expr !p70 binOp70Operator expr |
+  expr !p70 binOp70ArithmeticOp expr |
+  expr !p70 binOp70AccessOp expr |
+  expr !p70 binOp70FunctorOp expr
 }
 
-postfixOp64Operator[@name=Operator] { "(*)" }
-postfixOp68Operator[@name=Operator] { "_*" | "_~" | "^*" | "^~" }
-postfixOp72Operator[@name=Operator] { "_!" | "^!" | "!" }
+postfixOp64ArithmeticOp[@name=ArithmeticOp] { "(*)" }
+postfixOp68FunctorOp[@name=FunctorOp] { "_*" | "^*" | "^~" }
+postfixOp68Operator[@name=Operator] { "_~" }
+postfixOp72FunctorOp[@name=FunctorOp] { "_!" | "^!" }
+postfixOp72ArithmeticOp[@name=ArithmeticOp] { "!" }
 
 PostfixExpr {
-  expr !p64 postfixOp64Operator |
+  expr !p64 postfixOp64ArithmeticOp |
+  expr !p68 postfixOp68FunctorOp |
   expr !p68 postfixOp68Operator |
-  expr !p72 postfixOp72Operator
+  expr !p72 postfixOp72FunctorOp |
+  expr !p72 postfixOp72ArithmeticOp
 }
 
 debugKw { kw<"elapsedTiming"> | kw<"elapsedTime"> | kw<"breakpoint"> | kw<"continue"> | kw<"profile"> | kw<"finish"> | kw<"return"> | kw<"shield"> | kw<"timing"> | kw<"break"> | kw<"catch"> | kw<"throw"> | kw<"step"> | kw<"TEST"> | kw<"time"> | kw<"trap"> }
 DebugExpr { !pctl debugKw expr? }
 unaryOp18Operator[@name=Operator] { "<<" }
-unaryOp20LogicOp[@name=LogicOp] { "|-" }
-unaryOp22LogicOp[@name=LogicOp] { "<===" }
-unaryOp26LogicOp[@name=LogicOp] { "<==" }
-unaryOp28LogicOp[@name=LogicOp] { "??" }
-unaryOp36CompareOp[@name=CompareOp] { "<=" | ">=" | "?" | "<" | ">" | "~" }
-unaryOp50ArithOp[@name=ArithOp] { "-" | "+" }
-unaryOp58ArithOp[@name=ArithOp] { "*" }
-unaryOp61DerefOp[@name=DerefOp] { "#" }
+unaryOp20Operator[@name=Operator] { "|-" }
+unaryOp22Operator[@name=Operator] { "<===" }
+unaryOp26Operator[@name=Operator] { "<==" }
+unaryOp28Operator[@name=Operator] { "??" }
+unaryOp36ComparisonOp[@name=ComparisonOp] { "<=" | ">=" | "?" | "<" | ">" }
+unaryOp36ArithmeticOp[@name=ArithmeticOp] { "~" }
+unaryOp50ArithmeticOp[@name=ArithmeticOp] { "-" | "+" }
+unaryOp58ArithmeticOp[@name=ArithmeticOp] { "*" }
+unaryOp61AccessOp[@name=AccessOp] { "#" }
 
 UnaryExpr {
   !p18 unaryOp18Operator expr |
-  !p20 unaryOp20LogicOp expr |
-  !p22 unaryOp22LogicOp expr |
-  !p26 unaryOp26LogicOp expr |
-  !p28 unaryOp28LogicOp expr |
+  !p20 unaryOp20Operator expr |
+  !p22 unaryOp22Operator expr |
+  !p26 unaryOp26Operator expr |
+  !p28 unaryOp28Operator expr |
   !p34 kw<"not"> expr |
-  !p36 unaryOp36CompareOp expr |
-  !p50 unaryOp50ArithOp expr |
-  !p58 unaryOp58ArithOp expr |
-  !p61 unaryOp61DerefOp expr
+  !p36 unaryOp36ComparisonOp expr |
+  !p36 unaryOp36ArithmeticOp expr |
+  !p50 unaryOp50ArithmeticOp expr |
+  !p58 unaryOp58ArithmeticOp expr |
+  !p61 unaryOp61AccessOp expr
 }
 
 Application {
@@ -201,22 +219,28 @@ Application {
   expr !p56 appIndex expr
 }
 
-// Bracketed forms hold either a comma sequence (CommaList) or a `;`/newline
+// Bracketed forms hold either a comma Sequence or a `;`/newline
 // separated run of statements — never bare `expr*` juxtaposition (that is what
 // adjacency now expresses).
 listBody { stmt (sep stmt)* sep? }
 
-// A sequence element may be EMPTY.  M2 fills the hole with `null`, and the idiom
-// is common in real code -- `map(R,,f)`, `{a, b,}`, `f(,x)` -- so an omitted
-// element has to parse.  This is M2's unary `,` (precedence 10) in the operator
-// table's prefix column.  The hole produces no node.
-CommaList { commaElt ("," commaElt)+ }
+// M2's own class names: `{a,b}` is a List, `[a,b]` an Array, `<|a,b|>` an
+// AngleBarList, and `a,b` a Sequence.  Parentheses keep a neutral name on
+// purpose -- `(1)` is just ZZ in M2, not a one-element Sequence, so calling the
+// node Sequence would be wrong.
+//
+// A sequence element may be EMPTY.  M2 fills the hole with `null` -- `x = (1,,3)`
+// gives `x#1 === null` and `#x == 3` -- and the idiom is common in real code:
+// `map(R,,f)`, `{a, b,}`, `f(,x)`.  M2 gives `,` a Prefix arity in
+// `operatorAttributes`, and both `(,1)` and `(1,)` evaluate.  The hole produces
+// no node.
+Sequence { commaElt ("," commaElt)+ }
 commaElt { expr | () }
 
 ParenExpr    { "(" listBody? ")" }
-BracketExpr  { "[" listBody? "]" }
-BraceExpr    { "{" listBody? "}" }
-AngleBarExpr { "<|" listBody? "|>" }
+Array        { "[" listBody? "]" }
+List         { "{" listBody? "}" }
+AngleBarList { "<|" listBody? "|>" }
 
 // Every control construct takes the SAME repeated clause list.  Spelling each
 // one out with its own chain of optional `!trailer` clauses -- `if` with an

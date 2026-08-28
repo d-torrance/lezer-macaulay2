@@ -40,7 +40,7 @@
 //
 // A statement (top level or inside brackets) may also be a bare comma sequence,
 // matching M2 where `a, b` builds a Sequence.
-stmt { CommaList | expr }
+stmt { Sequence | expr }
 
 expr {
   Identifier |
@@ -50,9 +50,9 @@ expr {
   String |
   TripleSlashString |
   ParenExpr |
-  BracketExpr |
-  BraceExpr |
-  AngleBarExpr |
+  Array |
+  List |
+  AngleBarList |
   BinaryExpr |
   UnaryExpr |
   PostfixExpr |
@@ -73,22 +73,28 @@ Application {
   expr !p56 appIndex expr
 }
 
-// Bracketed forms hold either a comma sequence (CommaList) or a `;`/newline
+// Bracketed forms hold either a comma Sequence or a `;`/newline
 // separated run of statements — never bare `expr*` juxtaposition (that is what
 // adjacency now expresses).
 listBody { stmt (sep stmt)* sep? }
 
-// A sequence element may be EMPTY.  M2 fills the hole with `null`, and the idiom
-// is common in real code -- `map(R,,f)`, `{a, b,}`, `f(,x)` -- so an omitted
-// element has to parse.  This is M2's unary `,` (precedence 10) in the operator
-// table's prefix column.  The hole produces no node.
-CommaList { commaElt ("," commaElt)+ }
+// M2's own class names: `{a,b}` is a List, `[a,b]` an Array, `<|a,b|>` an
+// AngleBarList, and `a,b` a Sequence.  Parentheses keep a neutral name on
+// purpose -- `(1)` is just ZZ in M2, not a one-element Sequence, so calling the
+// node Sequence would be wrong.
+//
+// A sequence element may be EMPTY.  M2 fills the hole with `null` -- `x = (1,,3)`
+// gives `x#1 === null` and `#x == 3` -- and the idiom is common in real code:
+// `map(R,,f)`, `{a, b,}`, `f(,x)`.  M2 gives `,` a Prefix arity in
+// `operatorAttributes`, and both `(,1)` and `(1,)` evaluate.  The hole produces
+// no node.
+Sequence { commaElt ("," commaElt)+ }
 commaElt { expr | () }
 
 ParenExpr    { "(" listBody? ")" }
-BracketExpr  { "[" listBody? "]" }
-BraceExpr    { "{" listBody? "}" }
-AngleBarExpr { "<|" listBody? "|>" }
+Array        { "[" listBody? "]" }
+List         { "{" listBody? "}" }
+AngleBarList { "<|" listBody? "|>" }
 
 // Every control construct takes the SAME repeated clause list.  Spelling each
 // one out with its own chain of optional `!trailer` clauses -- `if` with an

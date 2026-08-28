@@ -44,18 +44,21 @@ configure the parser yourself.
 - Comments: `--` line, `-* … *-` block, `#!` shebang.
 - The full Macaulay2 operator table — binary, prefix, and postfix — with
   faithful per-group precedence and associativity. Operators appear in the tree
-  as `ArithOp`, `CompareOp`, `LogicOp`, `BitOp`, `DerefOp`, `AssignOp`,
-  `UpdateOp`, `Arrow` and a generic `Operator`, mirroring `@lezer/python` and
-  `@lezer/javascript` so themes can style them. Word operators (`and`, `or`,
-  `xor`, `not`) stay keyword nodes tagged `t.operatorKeyword`, as in
-  `@lezer/python`.
+  so themes can style them, under nodes named after Macaulay2's own operator
+  groups: `ArithmeticOp`, `ComparisonOp`, `EqualityOp`, `AssignmentOp`,
+  `AugmentedAssignmentOp`, `AccessOp`, `FunctionOp`, `FunctorOp`, and a generic
+  `Operator` for the groups M2 documents as miscellaneous. Word operators
+  (`and`, `or`, `xor`, `not` — M2 calls these predicates) stay keyword nodes
+  tagged `t.operatorKeyword`, as in `@lezer/python`.
 - Function application by adjacency (`f x`, `f(x)`, `f[x]`, `f<|x|>`), with
   `#`/`.` member access binding tighter than application.
 - Control constructs: `if`/`then`/`else`, `while`, `for` (`from`/`to`/`in`/
   `when`/`list`/`do`), `try`/`then`/`else`/`except`, `new`/`of`/`from`, and the
   control/debug keywords (`return`, `break`, `throw`, …).
-- Comma sequences (`CommaList`), including omitted elements (`map(R,,f)`,
-  `{a, b,}`), and `;`/newline statement separation.
+- Comma sequences, including omitted elements (`map(R,,f)`, `{a, b,}`), and
+  `;`/newline statement separation. Bracketed forms use M2's class names:
+  `Sequence`, `Array`, `List`, `AngleBarList`. Parentheses stay `ParenExpr`,
+  since `(1)` is just `ZZ` in M2 rather than a one-element `Sequence`.
 - `symbol`/`global`/`local`/`threadLocal`/`threadVariable` quoting an
   identifier, an operator (`symbol ==`) or a keyword (`symbol and`).
 

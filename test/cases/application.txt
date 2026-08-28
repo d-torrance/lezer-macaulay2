@@ -36,7 +36,7 @@ f[x]
 
 ==>
 
-Program(Application(Identifier, BracketExpr(Identifier)))
+Program(Application(Identifier, Array(Identifier)))
 
 # Indexing adjacency with angle bars
 
@@ -44,7 +44,7 @@ f<|x|>
 
 ==>
 
-Program(Application(Identifier, AngleBarExpr(Identifier)))
+Program(Application(Identifier, AngleBarList(Identifier)))
 
 # Application binds tighter than multiplication
 
@@ -53,7 +53,7 @@ f * g h
 ==>
 
 Program(
-  BinaryExpr(Identifier, ArithOp, Application(Identifier, Identifier)))
+  BinaryExpr(Identifier, ArithmeticOp, Application(Identifier, Identifier)))
 
 # Element access binds tighter than application
 
@@ -62,7 +62,7 @@ f # g h
 ==>
 
 Program(
-  Application(BinaryExpr(Identifier, DerefOp, Identifier), Identifier))
+  Application(BinaryExpr(Identifier, AccessOp, Identifier), Identifier))
 
 # Adjacency does not cross a newline
 
@@ -89,8 +89,7 @@ Program(Application(Identifier, Application(Identifier, Identifier)))
 
 ==>
 
-Program(
-  Application(Identifier, BraceExpr(CommaList(Identifier, Identifier))))
+Program(Application(Identifier, List(Sequence(Identifier, Identifier))))
 
 # Application to a Greek identifier
 

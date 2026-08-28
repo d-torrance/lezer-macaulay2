@@ -46,7 +46,7 @@ Program(
 Program(
   BinaryExpr(
     Integer,
-    ArithOp,
+    ArithmeticOp,
     IfExpr(
       if,
       Identifier,
@@ -64,7 +64,7 @@ Program(
     if,
     Identifier,
     ThenClause(then, Identifier),
-    ElseClause(else, BinaryExpr(Identifier, ArithOp, Identifier))))
+    ElseClause(else, BinaryExpr(Identifier, ArithmeticOp, Identifier))))
 
 # A parenthesized control construct can be a left operand
 
@@ -80,7 +80,7 @@ Program(
         Identifier,
         ThenClause(then, Identifier),
         ElseClause(else, Identifier))),
-    ArithOp,
+    ArithmeticOp,
     Identifier))
 
 # Control construct as a lambda body
@@ -92,7 +92,7 @@ x -> if c then a else b
 Program(
   BinaryExpr(
     Identifier,
-    Arrow,
+    FunctionOp,
     IfExpr(
       if,
       Identifier,
@@ -257,8 +257,8 @@ Program(
   IfExpr(
     if,
     Identifier,
-    ThenClause(then, BinaryExpr(Identifier, ArithOp, Identifier)),
-    ElseClause(else, BinaryExpr(Identifier, ArithOp, Identifier))))
+    ThenClause(then, BinaryExpr(Identifier, ArithmeticOp, Identifier)),
+    ElseClause(else, BinaryExpr(Identifier, ArithmeticOp, Identifier))))
 
 # Control constructs still bind loosest
 
@@ -269,7 +269,7 @@ Program(
 Program(
   BinaryExpr(
     Integer,
-    ArithOp,
+    ArithmeticOp,
     IfExpr(
       if,
       Identifier,

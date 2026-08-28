@@ -215,7 +215,7 @@ Program(QuoteExpr(local, QuotedOperator))
 
 Program(
   ParenExpr(
-    CommaList(QuoteExpr(symbol, QuotedOperator), Identifier, Identifier)))
+    Sequence(QuoteExpr(symbol, QuotedOperator), Identifier, Identifier)))
 
 # Quoted operator in installMethod
 
@@ -227,7 +227,7 @@ Program(
   Application(
     Identifier,
     ParenExpr(
-      CommaList(
+      Sequence(
         QuoteExpr(symbol, QuotedOperator),
         Identifier,
         Identifier,
@@ -305,12 +305,12 @@ ZZ/101[x_1..x_5]
 
 Program(
   Application(
-    BinaryExpr(Identifier, ArithOp, Integer),
-    BracketExpr(
+    BinaryExpr(Identifier, ArithmeticOp, Integer),
+    Array(
       BinaryExpr(
-        BinaryExpr(Identifier, DerefOp, Integer),
+        BinaryExpr(Identifier, AccessOp, Integer),
         Operator,
-        BinaryExpr(Identifier, DerefOp, Integer)))))
+        BinaryExpr(Identifier, AccessOp, Integer)))))
 
 # Quote a word-shaped operator
 

@@ -9,17 +9,17 @@ export const macaulay2Highlight = styleTags({
   BlockComment: t.blockComment,
   ShebangComment: t.lineComment,
   Identifier: t.variableName,
-  // Operator buckets, mirroring @lezer/python and @lezer/javascript.  Every one
-  // of these tags is a child of t.operator, so a theme that styles only
-  // t.operator (one-dark does) colours all of them.
-  ArithOp: t.arithmeticOperator,
-  CompareOp: t.compareOperator,
-  LogicOp: t.logicOperator,
-  BitOp: t.bitwiseOperator,
-  DerefOp: t.derefOperator,
-  AssignOp: t.definitionOperator,
-  UpdateOp: t.updateOperator,
-  Arrow: t.function(t.punctuation),
+  // Operator nodes, named after Macaulay2's own operator groups (see the
+  // "operators" documentation node).  Every tag here is a child of t.operator,
+  // so a theme that styles only t.operator (one-dark does) colours all of them.
+  ArithmeticOp: t.arithmeticOperator,
+  ComparisonOp: t.compareOperator,
+  EqualityOp: t.compareOperator,
+  AssignmentOp: t.definitionOperator,
+  AugmentedAssignmentOp: t.updateOperator,
+  AccessOp: t.derefOperator,
+  FunctionOp: t.function(t.punctuation),
+  FunctorOp: t.operator,
   Operator: t.operator,
   QuotedOperator: t.operator,
   "if then else when list do": t.controlKeyword,

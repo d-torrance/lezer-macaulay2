@@ -28,7 +28,7 @@ Program(ParenExpr(ParenExpr(Integer)))
 
 ==>
 
-Program(BracketExpr(Integer, Integer, Integer))
+Program(Array(Integer, Integer, Integer))
 
 # Curly braces
 
@@ -36,7 +36,7 @@ Program(BracketExpr(Integer, Integer, Integer))
 
 ==>
 
-Program(BraceExpr(Identifier))
+Program(List(Identifier))
 
 # Angle bar brackets
 
@@ -44,7 +44,7 @@ Program(BraceExpr(Identifier))
 
 ==>
 
-Program(AngleBarExpr(Integer))
+Program(AngleBarList(Integer))
 
 # Angle bar with multiple
 
@@ -52,7 +52,7 @@ Program(AngleBarExpr(Integer))
 
 ==>
 
-Program(AngleBarExpr(Integer, Integer))
+Program(AngleBarList(Integer, Integer))
 
 # Trailing comma in a list
 
@@ -60,7 +60,7 @@ Program(AngleBarExpr(Integer, Integer))
 
 ==>
 
-Program(BraceExpr(CommaList(Identifier, Identifier)))
+Program(List(Sequence(Identifier, Identifier)))
 
 # Trailing comma in a sequence
 
@@ -68,7 +68,7 @@ Program(BraceExpr(CommaList(Identifier, Identifier)))
 
 ==>
 
-Program(ParenExpr(CommaList(Identifier, Identifier)))
+Program(ParenExpr(Sequence(Identifier, Identifier)))
 
 # Omitted argument
 
@@ -77,7 +77,7 @@ map(R,,f)
 ==>
 
 Program(
-  Application(Identifier, ParenExpr(CommaList(Identifier, Identifier))))
+  Application(Identifier, ParenExpr(Sequence(Identifier, Identifier))))
 
 # Leading omitted argument
 
@@ -85,7 +85,7 @@ f(,x)
 
 ==>
 
-Program(Application(Identifier, ParenExpr(CommaList(Identifier))))
+Program(Application(Identifier, ParenExpr(Sequence(Identifier))))
 
 # Sequence of two omitted elements
 
@@ -93,7 +93,7 @@ Program(Application(Identifier, ParenExpr(CommaList(Identifier))))
 
 ==>
 
-Program(ParenExpr(CommaList))
+Program(ParenExpr(Sequence))
 
 # Single element with trailing comma
 
@@ -101,7 +101,7 @@ Program(ParenExpr(CommaList))
 
 ==>
 
-Program(ParenExpr(CommaList(Identifier)))
+Program(ParenExpr(Sequence(Identifier)))
 
 # Omitted element at top level
 
@@ -109,9 +109,9 @@ a,,b
 
 ==>
 
-Program(CommaList(Identifier, Identifier))
+Program(Sequence(Identifier, Identifier))
 
-# Empty sequence is not a CommaList
+# Empty parentheses hold no Sequence
 
 ()
 
