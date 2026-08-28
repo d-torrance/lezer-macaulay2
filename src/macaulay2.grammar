@@ -15,6 +15,9 @@
 // ~850 MB of LR table for no expressive gain: the token is only shiftable
 // directly after a quote keyword, so the scanner needs no other context.
 @external tokens quotedOpTokens from "./tokens.js" { QuotedOperator }
+// Declared AFTER gapTokens so adjacency still wins in `f 1..2`.  Splits the one
+// case the declarative Float rule below cannot: a digit run followed by `..`.
+@external tokens rangeIntTokens from "./tokens.js" { RangeInteger[@name=Integer] }
 
 // `space` includes newlines: a newline that is *not* a statement boundary (e.g.
 // after a binary operator, where `sep` cannot shift) is skipped as a line
@@ -79,6 +82,7 @@ stmt { CommaList | expr }
 expr {
   Identifier |
   Integer |
+  RangeInteger |
   Float |
   String |
   TripleSlashString |
@@ -248,6 +252,11 @@ kw<term> { @specialize[@name={term}]<Identifier, term> }
     "0" $[xX] $[0-9a-fA-F]+
   }
 
+  // `1..22` is a range of integers, not the float `1.` followed by `.22`.  A
+  // token rule cannot express "a `.` not followed by another `.`", so the digit
+  // run before `..` is split off by the rangeIntTokens scanner above; these
+  // rules stay as-is and still accept a trailing-dot float such as `1.`.
+  //
   // Three alternatives so a bare integer never matches Float:
   //   1. has "." (decimal point, required)
   //   2. has "p" precision without "."

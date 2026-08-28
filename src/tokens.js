@@ -1,7 +1,7 @@
 import { ExternalTokenizer } from "@lezer/lr"
 import {
   BlockComment, TripleSlashString, ShebangComment,
-  appSpace, appIndex, sep, QuotedOperator
+  appSpace, appIndex, sep, QuotedOperator, RangeInteger
 } from "./macaulay2.grammar.terms"
 import { ALL_OPS, INFIX_ONLY, CONTINUE_WORDS, DEBUG_KW } from "./operator-data.js"
 
@@ -39,6 +39,28 @@ export const shebangTokens = new ExternalTokenizer(input => {
   if (input.pos > 0 && input.peek(-1) != 10 /* \n */) return
   while (input.next >= 0 && input.next != 10) input.advance()
   input.acceptToken(ShebangComment)
+})
+
+// `1..22` must lex as `1 .. 22`, but the Float rule matches the longest run and
+// takes `1.`, leaving `.22`.  Lezer token rules have no negative lookahead, so
+// handle just that case here: a decimal digit run immediately followed by `..`
+// is an Integer, and the `..` that follows is the range operator.  The term is
+// separate from the `Integer` token rule (Lezer forbids redefining it) but
+// carries @name=Integer, so the two are indistinguishable in the tree.  Everything
+// else -- `1.`, `1.5`, `1p100`, `0xff` -- is left to the declarative rules.
+export const rangeIntTokens = new ExternalTokenizer((input, stack) => {
+  if (!stack.canShift(RangeInteger)) return
+  let i = 0
+  while (isDigit(input.peek(i))) i++
+  if (!i) return
+  // Radix-prefixed literals never reach a `.` here (`0x1F..3` already lexes
+  // correctly), so only a plain decimal run needs splitting.
+  if (input.peek(0) == 48 /* 0 */ && i == 1) {
+    const d = input.peek(1)
+    if (d == 98 || d == 66 || d == 111 || d == 79 || d == 120 || d == 88) return
+  }
+  if (input.peek(i) == 46 /* . */ && input.peek(i + 1) == 46)
+    input.acceptToken(RangeInteger, i)
 })
 
 // The name quoted by `symbol`/`global`/`local`/`threadLocal`/`threadVariable`

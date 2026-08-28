@@ -240,3 +240,62 @@ symbol (*)
 ==>
 
 Program(QuoteExpr(symbol, QuotedOperator))
+
+# Integer range without spaces
+
+1..22
+
+==>
+
+Program(BinaryExpr(Integer, Integer))
+
+# Half-open integer range without spaces
+
+1..<22
+
+==>
+
+Program(BinaryExpr(Integer, Integer))
+
+# Trailing-dot float is still a float
+
+1.
+
+==>
+
+Program(Float)
+
+# Float range
+
+1.0..2.0
+
+==>
+
+Program(BinaryExpr(Float, Float))
+
+# Hex literal followed by a range
+
+0xff..3
+
+==>
+
+Program(BinaryExpr(Integer, Integer))
+
+# Range binds looser than application
+
+f 1..2
+
+==>
+
+Program(BinaryExpr(Application(Identifier, Integer), Integer))
+
+# Subscripted variable range
+
+ZZ/101[x_1..x_5]
+
+==>
+
+Program(Application(BinaryExpr(Identifier, Integer),
+  BracketExpr(BinaryExpr(
+    BinaryExpr(Identifier, Integer),
+    BinaryExpr(Identifier, Integer)))))
