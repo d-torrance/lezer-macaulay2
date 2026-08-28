@@ -3,6 +3,7 @@ import {
   BlockComment, TripleSlashString, ShebangComment,
   appSpace, appIndex, sep
 } from "./macaulay2.grammar.terms"
+import { ALL_OPS, INFIX_ONLY, CONTINUE_WORDS, DEBUG_KW } from "./operator-data.js"
 
 export const blockCommentTokens = new ExternalTokenizer(input => {
   if (input.next != 45 /* - */ || input.peek(1) != 42 /* * */) return
@@ -57,26 +58,87 @@ function isIdentChar(c) {
   return isAlpha(c) || isDigit(c) || c == 39 /* ' */ || c == 36 /* $ */
 }
 
-// Identifier-like words that must *not* be eaten as an application operand
+// `CONTINUE_WORDS`, `DEBUG_KW`, `ALL_OPS` and `INFIX_ONLY` are derived from
+// operator-info.json by scripts/gen-grammar.js.  `CONTINUE_WORDS` holds the
+// identifier-like words that must *not* be eaten as an application operand
 // because they continue a larger construct (then/else/...) or are word-shaped
-// binary operators (and/or/xor).  Prefix/locality words (not, symbol, ...) are
-// deliberately absent: they remain valid operands of application.
-const BLOCKING = new Set([
-  "then", "else", "from", "to", "when", "do",
-  "in", "of", "list", "and", "or", "xor", "except"
-])
+// binary operators (and/or/xor); prefix/locality words (not, symbol, ...) are
+// deliberately absent, so they remain valid operands of application.
+//
+// `DEBUG_KW` holds the control/debug keywords (DebugExpr), which take an optional
+// operand that extends right (`return f x` = return of `f x`).  Because a bare
+// `return` reduces to an expression, the parser would otherwise let `appSpace`
+// fire and read `return a` as application `(return) a`.  Suppressing adjacency in
+// the gap DIRECTLY after one of these keywords attaches the operand instead.
 
-// Control/debug keywords (DebugExpr) take an optional operand that extends right
-// (`return f x` = return of `f x`).  Because a bare `return` reduces to an
-// expression, the parser would otherwise let `appSpace` fire and read `return a`
-// as application `(return) a`.  Suppressing adjacency in the gap DIRECTLY after
-// one of these keywords makes the following token attach as the operand instead.
-// (Keep in sync with operator-info.json's precedence-12 unary keywords.)
-const DEBUG_KW = new Set([
-  "break", "breakpoint", "catch", "continue", "elapsedTime", "elapsedTiming",
-  "finish", "profile", "return", "shield", "step", "TEST", "throw", "time",
-  "timing", "trap"
-])
+// Skip whitespace, newlines, `;` and comments starting at offset `k`, returning
+// the offset of the next significant character (or -1 at EOF / past the budget).
+// Used only for LOOKAHEAD: the `sep` token itself never covers a comment, so
+// comments still surface as their own nodes.
+const LOOKAHEAD_BUDGET = 4096
+function skipTrivia(input, k) {
+  const limit = k + LOOKAHEAD_BUDGET
+  while (k < limit) {
+    const d = input.peek(k)
+    if (d < 0) return -1
+    if (d == SP || d == TAB || d == NL || d == CR || d == SEMI) { k++; continue }
+    if (d == 45 /* - */ && input.peek(k + 1) == 45) {           // -- line comment
+      k += 2
+      while (k < limit && input.peek(k) >= 0 && input.peek(k) != NL) k++
+      continue
+    }
+    if (d == 45 /* - */ && input.peek(k + 1) == 42 /* * */) {   // -* block *-
+      k += 2
+      while (k < limit) {
+        const e = input.peek(k)
+        if (e < 0) return -1
+        if (e == 42 && input.peek(k + 1) == 45) { k += 2; break }
+        k++
+      }
+      continue
+    }
+    return k
+  }
+  return -1
+}
+
+// Does the text at offset `k` CONTINUE the statement that just ended, rather than
+// start a new one?  Two cases, both read off M2's operator table:
+//
+//   * a clause/binary keyword (`else`, `then`, `and`, ...) — CONTINUE_WORDS, and
+//   * an operator with no prefix form (`|`, `==`, `=>`, `..`) — INFIX_ONLY.
+//
+// M2 does not end a statement at a newline when the next line cannot begin one,
+// so `if p then (a)\nelse (b)` and `x\n| y` are single expressions.  Operators
+// that are both prefix and infix (`-`, `*`, `<<`, `|-`) are absent from
+// INFIX_ONLY and so DO start a new statement, matching M2.
+function continuesStatement(input, k) {
+  if (k < 0) return false
+  const c = input.peek(k)
+
+  if (isAlpha(c)) {
+    let i = k, word = ""
+    while (isIdentChar(input.peek(i)) && word.length < 15) {
+      word += String.fromCharCode(input.peek(i)); i++
+    }
+    return !isIdentChar(input.peek(i)) && CONTINUE_WORDS.has(word)
+  }
+
+  // `///` opens a raw string, not a `//` quotient; `.5` is a float, not element
+  // access.  Both would otherwise match an INFIX_ONLY operator.
+  if (c == 47 /* / */ && input.peek(k + 1) == 47 && input.peek(k + 2) == 47) return false
+  if (c == 46 /* . */ && isDigit(input.peek(k + 1))) return false
+
+  // Longest match over the whole operator table, THEN ask whether that operator
+  // has a prefix form.  Matching longest-first is what keeps prefix `|-` from
+  // being read as infix `|`.
+  for (const op of ALL_OPS) {
+    let i = 0
+    while (i < op.length && input.peek(k + i) == op.charCodeAt(i)) i++
+    if (i == op.length) return INFIX_ONLY.has(op)
+  }
+  return false
+}
 
 // Read the identifier-like word ending just before the current position, looking
 // back across any inline whitespace (so it works whether this tokenizer fires at
@@ -105,6 +167,9 @@ export const gapTokens = new ExternalTokenizer((input, stack) => {
     for (let d = input.peek(m);
          d == NL || d == CR || d == SEMI || d == SP || d == TAB;
          d = input.peek(m)) m++
+    // A newline before `else`, `and`, `|`, `=>`, ... is a line continuation, not
+    // a statement boundary.  Leave it to @skip so the expression keeps going.
+    if (continuesStatement(input, skipTrivia(input, m))) return
     input.acceptToken(sep, m)
     return
   }
@@ -140,7 +205,7 @@ export const gapTokens = new ExternalTokenizer((input, stack) => {
     while (isIdentChar(input.peek(i)) && word.length < 15) {
       word += String.fromCharCode(input.peek(i)); i++
     }
-    if (!isIdentChar(input.peek(i)) && BLOCKING.has(word)) return
+    if (!isIdentChar(input.peek(i)) && CONTINUE_WORDS.has(word)) return
     if (canSpace) return input.acceptToken(appSpace, n)
     return
   }

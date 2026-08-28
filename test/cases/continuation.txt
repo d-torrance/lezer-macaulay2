@@ -1,0 +1,135 @@
+# Newline before else
+
+if p then (
+  a
+  )
+else (
+  b
+  )
+
+==>
+
+Program(IfExpr(if, Identifier,
+  ThenClause(then, ParenExpr(Identifier)),
+  ElseClause(else, ParenExpr(Identifier))))
+
+# Newline before then
+
+if p
+then a
+else b
+
+==>
+
+Program(IfExpr(if, Identifier,
+  ThenClause(then, Identifier),
+  ElseClause(else, Identifier)))
+
+# Newline before and
+
+a
+and b
+
+==>
+
+Program(BinaryExpr(Identifier, and, Identifier))
+
+# Newline before or
+
+a
+or b
+
+==>
+
+Program(BinaryExpr(Identifier, or, Identifier))
+
+# Newline before infix-only operator
+
+x
+| y
+
+==>
+
+Program(BinaryExpr(Identifier, Identifier))
+
+# Newline before arrow
+
+f x
+=> 3
+
+==>
+
+Program(BinaryExpr(Application(Identifier, Identifier), Integer))
+
+# Newline before range
+
+a
+..b
+
+==>
+
+Program(BinaryExpr(Identifier, Identifier))
+
+# Comment between clause and else
+
+if p then a
+-- why
+else b
+
+==>
+
+Program(IfExpr(if, Identifier,
+  ThenClause(then, Identifier),
+  LineComment,
+  ElseClause(else, Identifier)))
+
+# Block comment between clause and else
+
+if p then a
+-*
+  why
+*-
+else b
+
+==>
+
+Program(IfExpr(if, Identifier,
+  ThenClause(then, Identifier),
+  BlockComment,
+  ElseClause(else, Identifier)))
+
+# Prefix-capable operator still starts a statement
+
+a
+- b
+
+==>
+
+Program(Identifier, UnaryExpr(Identifier))
+
+# Prefix deduction starts a statement, unlike infix union
+
+a
+|- b
+
+==>
+
+Program(Identifier, UnaryExpr(Identifier))
+
+# Prefix output starts a statement
+
+a
+<< b
+
+==>
+
+Program(Identifier, UnaryExpr(Identifier))
+
+# Ordinary statements still separate
+
+a = 1
+b = 2
+
+==>
+
+Program(BinaryExpr(Identifier, Integer), BinaryExpr(Identifier, Integer))
