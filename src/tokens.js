@@ -95,11 +95,13 @@ export const quotedOpTokens = new ExternalTokenizer((input, stack) => {
     input.acceptToken(QuotedOperator, i)
 })
 
-// --- Adjacency / statement-gap scanner ---------------------------------------
-// Ported from tree-sitter-macaulay2's external `_space` scanner.  Macaulay2 has
-// an implicit "application by adjacency" operator (`f x`, `f(x)`, `f[x]`, ...).
+// --- SPACE scanner ------------------------------------------------------------
+// Ported from tree-sitter-macaulay2's external `_space` scanner, and named after
+// SPACE, the M2 method key under which methods for adjacent objects are
+// installed: Macaulay2 has an implicit "application by adjacency" operator
+// (`f x`, `f(x)`, `f[x]`, ...), so the space between two tokens carries meaning.
 // This tokenizer decides, from the following character and the parser's set of
-// shiftable tokens, whether the gap between two tokens is:
+// shiftable tokens, whether the space between two tokens is:
 //   * a statement separator (`sep`) — a newline or `;` where a statement ends,
 //   * indexing adjacency (`appIndex`) — before `[` or `<|`,
 //   * ordinary application adjacency (`appSpace`), or
@@ -202,7 +204,7 @@ function precedingWord(input) {
   return String.fromCharCode(...chars.reverse())
 }
 
-export const gapTokens = new ExternalTokenizer((input, stack) => {
+export const spaceTokens = new ExternalTokenizer((input, stack) => {
   // Skip inline whitespace only; newlines are significant here.
   let n = 0
   while (input.peek(n) == SP || input.peek(n) == TAB) n++

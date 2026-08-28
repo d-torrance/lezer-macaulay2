@@ -3,19 +3,20 @@
 @external tokens blockCommentTokens from "./tokens.js" { BlockComment }
 @external tokens tripleSlashTokens from "./tokens.js" { TripleSlashString }
 @external tokens shebangTokens from "./tokens.js" { ShebangComment }
-// Adjacency / statement-gap scanner.  Emits:
+// Decides what the space between two tokens MEANS, which in Macaulay2 is a real
+// question -- named after SPACE, M2's method key for adjacent objects.  Emits:
 //   appSpace      function application by adjacency (`f x`, `f(x)`, M2's SPACE)
 //   appIndex      lower-precedence adjacency before `[` / `<|` (`f[x]`, `f<|x|>`)
 //   sep           statement separator (newline or `;`) when one can be shifted
-// All three are lowercase so they stay out of the syntax tree; `appSpace` is
-// the Lezer analogue of M2's SPACE method key.
-@external tokens gapTokens from "./tokens.js" { appSpace, appIndex, sep }
+// and nothing at all when the space is a line continuation.  All three are
+// lowercase so they stay out of the syntax tree.
+@external tokens spaceTokens from "./tokens.js" { appSpace, appIndex, sep }
 // An operator being quoted by `symbol`/`global`/`local`/... .  Scanned externally
 // rather than spelled as a ~100-way alternation of literal tokens, which cost
 // ~850 MB of LR table for no expressive gain: the token is only shiftable
 // directly after a quote keyword, so the scanner needs no other context.
 @external tokens quotedOpTokens from "./tokens.js" { QuotedOperator }
-// Declared AFTER gapTokens so adjacency still wins in `f 1..2`.  Splits the one
+// Declared AFTER spaceTokens so adjacency still wins in `f 1..2`.  Splits the one
 // case the declarative Float rule below cannot: a digit run followed by `..`.
 @external tokens rangeIntTokens from "./tokens.js" { RangeInteger[@name=Integer] }
 
