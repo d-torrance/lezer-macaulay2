@@ -240,3 +240,50 @@ export const DEBUG_KW = new Set([
   "timing",
   "trap"
 ])
+
+// Every word @specialize'd by the grammar, read back out of the generated file
+// so the two cannot drift.  A quote keyword can quote any of them (symbol and,
+// symbol if, even symbol symbol), and because a specialized word is never an
+// Identifier, the quoted-name scanner has to accept them itself.
+export const KEYWORDS = new Set([
+  "TEST",
+  "and",
+  "break",
+  "breakpoint",
+  "catch",
+  "continue",
+  "do",
+  "elapsedTime",
+  "elapsedTiming",
+  "else",
+  "except",
+  "finish",
+  "for",
+  "from",
+  "global",
+  "if",
+  "in",
+  "list",
+  "local",
+  "new",
+  "not",
+  "of",
+  "or",
+  "profile",
+  "return",
+  "shield",
+  "step",
+  "symbol",
+  "then",
+  "threadLocal",
+  "threadVariable",
+  "throw",
+  "time",
+  "timing",
+  "to",
+  "trap",
+  "try",
+  "when",
+  "while",
+  "xor"
+])

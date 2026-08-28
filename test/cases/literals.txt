@@ -299,3 +299,43 @@ Program(Application(BinaryExpr(Identifier, Integer),
   BracketExpr(BinaryExpr(
     BinaryExpr(Identifier, Integer),
     BinaryExpr(Identifier, Integer)))))
+
+# Quote a word-shaped operator
+
+symbol and
+
+==>
+
+Program(QuoteExpr(symbol, QuotedOperator))
+
+# Quote the not operator
+
+symbol not
+
+==>
+
+Program(QuoteExpr(symbol, QuotedOperator))
+
+# Quote a control keyword
+
+symbol if
+
+==>
+
+Program(QuoteExpr(symbol, QuotedOperator))
+
+# Quote the symbol keyword itself
+
+symbol symbol
+
+==>
+
+Program(QuoteExpr(symbol, QuotedOperator))
+
+# Quoted keyword needs a word boundary
+
+symbol andrew
+
+==>
+
+Program(QuoteExpr(symbol, Identifier))

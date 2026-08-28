@@ -174,7 +174,9 @@ console.log('Generated src/macaulay2.grammar')
 // START a statement or only CONTINUE the current one.  That answer is derivable
 // from the same operator table the grammar is built from, so we emit it here
 // rather than duplicating the operator list by hand in tokens.js.
-function genOperatorData() {
+function genOperatorData(grammarText) {
+  const keywords = [...new Set(
+    [...grammarText.matchAll(/kw<"([^"]+)">/g)].map(m => m[1]))].sort()
   const binary  = opInfo.binary.flatMap(g => g.symbols)
   const postfix = opInfo.postfix.flatMap(g => g.symbols)
   const unary   = new Set(opInfo.unary.flatMap(g => g.symbols))
@@ -219,8 +221,14 @@ export const CONTINUE_WORDS = new Set(${arr(continueWords)})
 
 // Prefix keywords taking an optional operand (M2 precedence ${CONTROL_PREC}).
 export const DEBUG_KW = new Set(${arr(debugKw)})
+
+// Every word @specialize'd by the grammar, read back out of the generated file
+// so the two cannot drift.  A quote keyword can quote any of them (symbol and,
+// symbol if, even symbol symbol), and because a specialized word is never an
+// Identifier, the quoted-name scanner has to accept them itself.
+export const KEYWORDS = new Set(${arr(keywords)})
 `
 }
 
-writeFileSync(join(root, 'src/operator-data.js'), genOperatorData())
+writeFileSync(join(root, 'src/operator-data.js'), genOperatorData(generated))
 console.log('Generated src/operator-data.js')

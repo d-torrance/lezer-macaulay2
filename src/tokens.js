@@ -3,7 +3,7 @@ import {
   BlockComment, TripleSlashString, ShebangComment,
   appSpace, appIndex, sep, QuotedOperator, RangeInteger
 } from "./macaulay2.grammar.terms"
-import { ALL_OPS, INFIX_ONLY, CONTINUE_WORDS, DEBUG_KW } from "./operator-data.js"
+import { ALL_OPS, INFIX_ONLY, CONTINUE_WORDS, DEBUG_KW, KEYWORDS } from "./operator-data.js"
 
 export const blockCommentTokens = new ExternalTokenizer(input => {
   if (input.next != 45 /* - */ || input.peek(1) != 42 /* * */) return
@@ -75,6 +75,16 @@ export const quotedOpTokens = new ExternalTokenizer((input, stack) => {
     while (i < op.length && input.peek(i) == op.charCodeAt(i)) i++
     if (i == op.length) return input.acceptToken(QuotedOperator, op.length)
   }
+  // Word-shaped operators and the other keywords are quotable too (`symbol and`,
+  // `symbol not`, `symbol symbol`).  They are @specialize'd, so they never reach
+  // the Identifier branch of QuoteExpr and have to be accepted here.  An ordinary
+  // word is left alone, so `symbol x` still yields an Identifier.
+  let i = 0, word = ""
+  while (isIdentChar(input.peek(i)) && word.length < 20) {
+    word += String.fromCharCode(input.peek(i)); i++
+  }
+  if (word && !isIdentChar(input.peek(i)) && KEYWORDS.has(word))
+    input.acceptToken(QuotedOperator, i)
 })
 
 // --- Adjacency / statement-gap scanner ---------------------------------------
