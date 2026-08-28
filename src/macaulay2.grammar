@@ -170,7 +170,13 @@ Application {
 // separated run of statements — never bare `expr*` juxtaposition (that is what
 // adjacency now expresses).
 listBody { stmt (sep stmt)* sep? }
-CommaList { expr ("," expr)+ }
+
+// A sequence element may be EMPTY.  M2 fills the hole with `null`, and the idiom
+// is common in real code -- `map(R,,f)`, `{a, b,}`, `f(,x)` -- so an omitted
+// element has to parse.  This is M2's unary `,` (precedence 10) in the operator
+// table's prefix column.  The hole produces no node.
+CommaList { commaElt ("," commaElt)+ }
+commaElt { expr | () }
 
 ParenExpr    { "(" listBody? ")" }
 BracketExpr  { "[" listBody? "]" }

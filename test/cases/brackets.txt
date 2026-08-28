@@ -53,3 +53,67 @@ Program(AngleBarExpr(Integer))
 ==>
 
 Program(AngleBarExpr(Integer, Integer))
+
+# Trailing comma in a list
+
+{a, b,}
+
+==>
+
+Program(BraceExpr(CommaList(Identifier, Identifier)))
+
+# Trailing comma in a sequence
+
+(a, b,)
+
+==>
+
+Program(ParenExpr(CommaList(Identifier, Identifier)))
+
+# Omitted argument
+
+map(R,,f)
+
+==>
+
+Program(Application(Identifier, ParenExpr(CommaList(Identifier, Identifier))))
+
+# Leading omitted argument
+
+f(,x)
+
+==>
+
+Program(Application(Identifier, ParenExpr(CommaList(Identifier))))
+
+# Sequence of two omitted elements
+
+(,)
+
+==>
+
+Program(ParenExpr(CommaList))
+
+# Single element with trailing comma
+
+(a,)
+
+==>
+
+Program(ParenExpr(CommaList(Identifier)))
+
+# Omitted element at top level
+
+a,,b
+
+==>
+
+Program(CommaList(Identifier, Identifier))
+
+# Empty sequence is not a CommaList
+
+()
+
+==>
+
+Program(ParenExpr)
