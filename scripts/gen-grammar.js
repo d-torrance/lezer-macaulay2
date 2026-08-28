@@ -134,6 +134,29 @@ function genUnaryExpr() {
   return [...rules, '', `UnaryExpr {\n${alts.join(' |\n')}\n}`].join('\n')
 }
 
+// --- Identifier character classes ---
+// M2 identifiers may contain any non-ASCII character, but a character that
+// STARTS a unicode operator must be excluded or the lexer swallows it: with
+// `\u{b7}` in the continuation class, `a·b` is one identifier instead of the
+// binary `·` that M2 parses (verified against M2 1.26).  Build the complement of
+// the unicode operator starts over [0x80, 0xFFFF] so the exclusion follows
+// operator-info.json rather than being hard-coded.
+function genIdentifier() {
+  const starts = [...new Set(opInfo.binary.flatMap(g => g.symbols)
+    .concat(opInfo.postfix.flatMap(g => g.symbols))
+    .concat(opInfo.unary.flatMap(g => g.symbols))
+    .map(s => s.codePointAt(0))
+    .filter(c => c >= 0x80))].sort((a, b) => a - b)
+
+  const esc = c => `\\u{${c.toString(16)}}`
+  let ranges = '', from = 0x80
+  for (const c of [...starts, 0x10000]) {
+    if (c > from) ranges += `${esc(from)}-${esc(c - 1)}`
+    from = c + 1
+  }
+  return `Identifier { $[a-zA-Z${ranges}] ($[a-zA-Z0-9'$${ranges}])* }`
+}
+
 // Generate sections first so precAssoc is fully populated.
 const binarySection  = genBinaryExpr()
 const postfixSection = genPostfixExpr()
@@ -164,6 +187,7 @@ function genPrecedenceBlock() {
 
 const generated = template
   .replace('// @inject:precedence', genPrecedenceBlock())
+  .replace('// @inject:identifier', genIdentifier())
   .replace('// @inject:operators', [binarySection, postfixSection, unarySection].join('\n\n'))
 
 writeFileSync(join(root, 'src/macaulay2.grammar'), generated)

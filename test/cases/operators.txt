@@ -333,3 +333,43 @@ break a
 ==>
 
 Program(DebugExpr(break, Identifier))
+
+# Unicode cdot without spaces
+
+a·b
+
+==>
+
+Program(BinaryExpr(Identifier, Identifier))
+
+# Unicode boxtimes without spaces
+
+a⊠b
+
+==>
+
+Program(BinaryExpr(Identifier, Identifier))
+
+# Unicode cdot assignment takes the longest match
+
+a·=b
+
+==>
+
+Program(BinaryExpr(Identifier, Identifier))
+
+# Non-operator unicode stays part of the identifier
+
+a⋃b
+
+==>
+
+Program(Identifier)
+
+# Greek identifiers around an operator
+
+α+β
+
+==>
+
+Program(BinaryExpr(Identifier, Identifier))

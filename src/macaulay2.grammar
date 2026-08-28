@@ -242,8 +242,12 @@ QuoteExpr {
 kw<term> { @specialize[@name={term}]<Identifier, term> }
 
 @tokens {
-  // $ added to continuation class per M2 identifier spec
-  Identifier { $[a-zA-Z\x80-￿] ($[a-zA-Z0-9'$\x80-￿])* }
+  // $ added to continuation class per M2 identifier spec.  The character ranges
+  // are generated: M2 identifiers accept any non-ASCII character EXCEPT the ones
+  // that spell a unicode operator (`·`, `⊠`, `⧢`), which would otherwise be
+  // swallowed as identifier characters and make `a·b` a single name rather than
+  // `a · b`.  See scripts/gen-grammar.js.
+  Identifier { $[a-zA-Z\u{80}-\u{b6}\u{b8}-\u{229f}\u{22a1}-\u{29e1}\u{29e3}-\u{ffff}] ($[a-zA-Z0-9'$\u{80}-\u{b6}\u{b8}-\u{229f}\u{22a1}-\u{29e1}\u{29e3}-\u{ffff}])* }
 
   Integer {
     $[0-9]+ |
@@ -273,5 +277,9 @@ kw<term> { @specialize[@name={term}]<Identifier, term> }
 
   space { $[ \t\r\n]+ }
 
-  @precedence { LineComment, Float, Integer, "·", "·=", "⊠", "⊠=", "⧢", "⧢=", Identifier, "-", "." }
+  // The unicode operators used to need listing here to beat Identifier, which
+  // swallowed them; now that Identifier excludes them there is no overlap, and
+  // listing them actively broke `a·=b` -- `"·"` came before `"·="`, so the
+  // shorter token won where Lezer's normal longest-match rule wants the longer.
+  @precedence { LineComment, Float, Integer, Identifier, "-", "." }
 }
