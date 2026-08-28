@@ -1,3 +1,4 @@
+import { describe, it } from "node:test"
 import { parser } from "../dist/index.js"
 import { fileTests } from "@lezer/generator/test"
 import { readFileSync, readdirSync } from "fs"

@@ -44,7 +44,7 @@
     "generate": "node scripts/gen-grammar.js",
     "prebuild": "npm run generate",
     "build": "rollup -c rollup.config.js && cp src/index.d.ts src/index.d.cts dist/",
-    "test": "mocha test/test.js",
+    "test": "node --test test/test.js",
     "check:mem": "node --max-old-space-size=768 scripts/check-mem.js",
     "check:corpus": "node --stack-size=8000 scripts/check-corpus.js",
     "prepare": "npm run build"
@@ -56,7 +56,6 @@
   },
   "devDependencies": {
     "@lezer/generator": "^1.7.0",
-    "mocha": "^10.0.0",
     "rollup": "^4.0.0"
   },
   "license": "MIT",
