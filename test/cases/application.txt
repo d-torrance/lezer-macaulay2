@@ -70,3 +70,27 @@ c d
 ==>
 
 Program(Application(Identifier, Identifier), Application(Identifier, Identifier))
+
+# Application to a non-ASCII identifier
+
+linearSpan ⋃ L
+
+==>
+
+Program(Application(Identifier, Application(Identifier, Identifier)))
+
+# Non-ASCII identifier applied to a list
+
+⋃ {X,Y}
+
+==>
+
+Program(Application(Identifier, BraceExpr(CommaList(Identifier, Identifier))))
+
+# Application to a Greek identifier
+
+f α
+
+==>
+
+Program(Application(Identifier, Identifier))

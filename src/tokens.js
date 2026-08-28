@@ -63,6 +63,17 @@ export const rangeIntTokens = new ExternalTokenizer((input, stack) => {
     input.acceptToken(RangeInteger, i)
 })
 
+// The longest operator from the table matching at offset `k`, or null.  ALL_OPS
+// is ordered longest-first, so the first hit is the longest.
+function matchOperator(input, k) {
+  for (const op of ALL_OPS) {
+    let i = 0
+    while (i < op.length && input.peek(k + i) == op.charCodeAt(i)) i++
+    if (i == op.length) return op
+  }
+  return null
+}
+
 // The name quoted by `symbol`/`global`/`local`/`threadLocal`/`threadVariable`
 // when it is an OPERATOR rather than an identifier -- `symbol ==`, `symbol _`,
 // `global <<`.  This token is only shiftable directly after a quote keyword, so
@@ -70,11 +81,8 @@ export const rangeIntTokens = new ExternalTokenizer((input, stack) => {
 // being read as `symbol ==`.
 export const quotedOpTokens = new ExternalTokenizer((input, stack) => {
   if (!stack.canShift(QuotedOperator)) return
-  for (const op of ALL_OPS) {
-    let i = 0
-    while (i < op.length && input.peek(i) == op.charCodeAt(i)) i++
-    if (i == op.length) return input.acceptToken(QuotedOperator, op.length)
-  }
+  const op = matchOperator(input, 0)
+  if (op) return input.acceptToken(QuotedOperator, op.length)
   // Word-shaped operators and the other keywords are quotable too (`symbol and`,
   // `symbol not`, `symbol symbol`).  They are @specialize'd, so they never reach
   // the Identifier branch of QuoteExpr and have to be accepted here.  An ordinary
@@ -178,12 +186,8 @@ function continuesStatement(input, k) {
   // Longest match over the whole operator table, THEN ask whether that operator
   // has a prefix form.  Matching longest-first is what keeps prefix `|-` from
   // being read as infix `|`.
-  for (const op of ALL_OPS) {
-    let i = 0
-    while (i < op.length && input.peek(k + i) == op.charCodeAt(i)) i++
-    if (i == op.length) return INFIX_ONLY.has(op)
-  }
-  return false
+  const op = matchOperator(input, k)
+  return op ? INFIX_ONLY.has(op) : false
 }
 
 // Read the identifier-like word ending just before the current position, looking
@@ -266,6 +270,16 @@ export const gapTokens = new ExternalTokenizer((input, stack) => {
   // `(` is application, except `(*)` which is a postfix operator token.
   if (c == 40 /* ( */) {
     if (input.peek(n + 1) == 42 /* * */ && input.peek(n + 2) == 41 /* ) */) return
+    if (canSpace) return input.acceptToken(appSpace, n)
+    return
+  }
+
+  // A non-ASCII identifier is an ordinary operand: M2 identifiers may start with
+  // any character above the ASCII range, and packages define methods with names
+  // like `⋃`, so `linearSpan ⋃ L` is application, not a syntax error.  The
+  // unicode characters that ARE operators (`·`, `⊠`, `⧢`) match the operator
+  // table and are excluded.
+  if (c >= 128 && !matchOperator(input, n)) {
     if (canSpace) return input.acceptToken(appSpace, n)
     return
   }
