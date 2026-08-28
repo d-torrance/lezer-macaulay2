@@ -89,31 +89,35 @@ BracketExpr  { "[" listBody? "]" }
 BraceExpr    { "{" listBody? "}" }
 AngleBarExpr { "<|" listBody? "|>" }
 
-IfExpr {
-  !pctl kw<"if"> expr ThenClause (!trailer ElseClause)?
+// Every control construct takes the SAME repeated clause list.  Spelling each
+// one out with its own chain of optional `!trailer` clauses -- `if` with an
+// optional else, `for` with optional from/to/when plus a loop body, and so on --
+// is what made this grammar cost 3.4 GB to build, roughly eight times python or
+// javascript.  The reason is that a clause body is the shared `expr`, so at every
+// position inside one, at every one of the ~24 operator precedence levels, the
+// generator has to materialise a state answering "extend this expression, or stop
+// and take trailing clause Y?", and the set of possible Y differed per construct.
+// The contexts multiplied with the precedence levels.  Collapsing them to one
+// shared continuation drops the build to ~365 MB and 2.4s.  (Measured: giving
+// each construct its OWN clause set costs ~1269 MB, so it really is the number of
+// distinct continuations that matters, not the number of constructs.)
+//
+// The cost is that clause combinations are no longer validated: `if a do b` and
+// `new T then U` parse happily, and `for i` needs no body.  That is deliberate.
+// A Lezer grammar drives highlighting and structural editing, not validation --
+// M2 itself rejects these -- and being permissive here costs nothing while typing:
+// the strict and permissive grammars flag exactly the same partial inputs.
+ctlClauses { (!trailer ctlClause)* }
+ctlClause {
+  ThenClause | ElseClause | FromClause | ToClause | InClause |
+  OfClause | WhenClause | ListClause | DoClause | ExceptClause
 }
 
-WhileExpr {
-  !pctl kw<"while"> expr (!trailer WhenClause)? LoopBody
-}
-
-ForExpr {
-  !pctl kw<"for"> Identifier
-  ((!trailer FromClause)? (!trailer ToClause)? | InClause)
-  (!trailer WhenClause)?
-  LoopBody
-}
-
-TryExpr {
-  !pctl kw<"try"> expr (!trailer ThenClause)?
-  (!trailer (ElseClause | ExceptClause DoClause))?
-}
-
-NewExpr {
-  !pctl kw<"new"> expr (!trailer OfClause)? (!trailer FromClause)?
-}
-
-LoopBody  { ListClause (!trailer DoClause)? | DoClause }
+IfExpr    { !pctl kw<"if">    expr       ctlClauses }
+WhileExpr { !pctl kw<"while"> expr       ctlClauses }
+ForExpr   { !pctl kw<"for">   Identifier ctlClauses }
+TryExpr   { !pctl kw<"try">   expr       ctlClauses }
+NewExpr   { !pctl kw<"new">   expr       ctlClauses }
 
 ThenClause   { kw<"then"> expr }
 ElseClause   { kw<"else"> expr }

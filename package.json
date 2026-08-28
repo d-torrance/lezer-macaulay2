@@ -35,9 +35,9 @@
   "scripts": {
     "generate": "node scripts/gen-grammar.js",
     "prebuild": "npm run generate",
-    "build": "NODE_OPTIONS=--max-old-space-size=6144 rollup -c rollup.config.js",
+    "build": "rollup -c rollup.config.js",
     "test": "mocha test/test.js",
-    "check:mem": "node --max-old-space-size=4608 scripts/check-mem.js",
+    "check:mem": "node --max-old-space-size=768 scripts/check-mem.js",
     "check:corpus": "node --stack-size=8000 scripts/check-corpus.js",
     "prepare": "npm run build"
   },

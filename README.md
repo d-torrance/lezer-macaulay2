@@ -49,7 +49,10 @@ configure the parser yourself.
 - Control constructs: `if`/`then`/`else`, `while`, `for` (`from`/`to`/`in`/
   `when`/`list`/`do`), `try`/`then`/`else`/`except`, `new`/`of`/`from`, and the
   control/debug keywords (`return`, `break`, `throw`, …).
-- Comma sequences (`CommaList`) and `;`/newline statement separation.
+- Comma sequences (`CommaList`), including omitted elements (`map(R,,f)`,
+  `{a, b,}`), and `;`/newline statement separation.
+- `symbol`/`global`/`local`/`threadLocal`/`threadVariable` quoting an
+  identifier, an operator (`symbol ==`) or a keyword (`symbol and`).
 
 Control constructs bind loosest and their clause bodies extend as far right as
 possible, matching Macaulay2:
@@ -59,6 +62,36 @@ possible, matching Macaulay2:
 if x then y else z + w      parses as   if x then y else (z + w)
 (if x then y else z) + w    keeps the parenthesized if as a left operand
 ```
+
+A newline only ends a statement when the next line can begin one, so an
+expression continued with `else`, `and`, `|`, `=>` and the like keeps going:
+
+```
+if p then (a)      is one expression, not two statements
+else (b)
+```
+
+### Caveat: clause combinations are not validated
+
+Every control construct accepts the same repeated list of clauses, so the
+parser will happily accept combinations Macaulay2 rejects:
+
+```
+if a do b        parses    (M2: syntax error)
+new T then U     parses    (M2: syntax error)
+for i            parses    (M2: syntax error)
+```
+
+This is deliberate. A Lezer grammar drives syntax highlighting and structural
+editing, not validation — M2 itself rejects these — and spelling out each
+construct's own chain of optional clauses cost about nine times the build
+memory (see the design notes below). It also costs nothing while typing: the
+strict and permissive grammars flag exactly the same partial inputs, so an
+editor behaves identically either way.
+
+If you need the distinction (say, to drive `@codemirror/lint` from error
+nodes), giving each construct its own clause set restores it for roughly 3x
+the build memory.
 
 ## Development
 
@@ -71,11 +104,21 @@ npm run generate   # regenerate src/macaulay2.grammar
 npm run build      # generate, then bundle to dist/ with @lezer/generator
 npm test           # run the test corpus in test/cases/*.txt
 npm run check:mem  # assert the grammar still builds under a heap cap
+npm run check:corpus   # parse every package in a Macaulay2 checkout
 ```
+
+`check:corpus` is the check that catches constructs real Macaulay2 uses and
+the grammar does not; `test/cases` only covers snippets written with this
+grammar in mind. It looks for `../M2/M2/Macaulay2/packages`, takes a path
+argument, or reads `M2_PACKAGES`, and skips if it finds nothing. The current
+baseline is all 300 packages parsing with zero error nodes.
 
 ### Notes on the grammar design
 
 - `operator-info.json` is the single source of truth for the operator table.
+- `gen-grammar.js` also emits `src/operator-data.js`, the operator facts the
+  external tokenizer needs at runtime, so the scanner cannot drift from the
+  grammar.
 - Control constructs are alternatives of the one shared `expr` nonterminal, sit
   at the loosest `pctl` precedence level, and use precedence-named clause nodes
   (`ThenClause`, `FromClause`, …). Adjacency/application and `;`/newline
@@ -84,9 +127,25 @@ npm run check:mem  # assert the grammar still builds under a heap cap
   scanner.
 - The LR table is memory-sensitive to build. `@precedence` must be emitted from
   highest to lowest binding power (the order Lezer expects), and operators must
-  share the single `expr` nonterminal; deviating from either makes the generator
-  OOM. The healthy build peaks around ~3.3 GB — `npm run build` raises the Node
-  heap limit accordingly, and `npm run check:mem` guards against regressions.
+  share the single `expr` nonterminal; deviating from either makes the
+  generator OOM.
+- Every control construct shares one repeated clause list rather than spelling
+  out its own chain of optional `!trailer` clauses. That is what keeps the
+  build cheap. Because a clause body is the shared `expr`, the generator has to
+  decide "extend this expression, or stop and take trailing clause Y?" at every
+  position inside a clause body and at every one of the ~24 operator precedence
+  levels — and when the set of possible Y differed per construct, those
+  contexts multiplied with the levels. Measured peaks:
+
+  | clause formulation | build | peak RSS |
+  | --- | --- | --- |
+  | one shared clause list (current) | 2.4 s | ~365 MB |
+  | one clause set per construct | 12.5 s | ~1269 MB |
+  | per-construct optional chains | 50 s | ~3463 MB |
+
+  For scale, `@lezer/python` peaks at ~406 MB and `@lezer/javascript` at ~561
+  MB measured the same way. `npm run check:mem` caps the heap at 768 MB, so
+  reintroducing the multiplication fails loudly.
 
 ## License
 

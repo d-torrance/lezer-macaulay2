@@ -76,7 +76,7 @@ while a do b
 
 ==>
 
-Program(WhileExpr(while, Identifier, LoopBody(DoClause(do, Identifier))))
+Program(WhileExpr(while, Identifier, DoClause(do, Identifier)))
 
 # While list do
 
@@ -85,7 +85,7 @@ while a list b do c
 ==>
 
 Program(WhileExpr(while, Identifier,
-  LoopBody(ListClause(list, Identifier), DoClause(do, Identifier))))
+  ListClause(list, Identifier), DoClause(do, Identifier)))
 
 # For from to do
 
@@ -95,7 +95,7 @@ for i from 1 to 10 do f
 
 Program(ForExpr(for, Identifier,
   FromClause(from, Integer), ToClause(to, Integer),
-  LoopBody(DoClause(do, Identifier))))
+  DoClause(do, Identifier)))
 
 # For in list
 
@@ -105,7 +105,7 @@ for i in L list f
 
 Program(ForExpr(for, Identifier,
   InClause(in, Identifier),
-  LoopBody(ListClause(list, Identifier))))
+  ListClause(list, Identifier)))
 
 # Try then else
 
@@ -165,3 +165,48 @@ Program(DebugExpr(return, Application(Identifier, Identifier)))
 ==>
 
 Program(ParenExpr(DebugExpr(return), Identifier))
+
+# Clause combinations are not validated: any clause may follow any construct
+
+if a do b
+
+==>
+
+Program(IfExpr(if, Identifier, DoClause(do, Identifier)))
+
+# A construct with no clauses at all
+
+for i
+
+==>
+
+Program(ForExpr(for, Identifier))
+
+# Repeated clauses parse
+
+if a then b then c
+
+==>
+
+Program(IfExpr(if, Identifier,
+  ThenClause(then, Identifier),
+  ThenClause(then, Identifier)))
+
+# Clause bodies still extend as far right as possible
+
+if p then a + b else c * d
+
+==>
+
+Program(IfExpr(if, Identifier,
+  ThenClause(then, BinaryExpr(Identifier, Identifier)),
+  ElseClause(else, BinaryExpr(Identifier, Identifier))))
+
+# Control constructs still bind loosest
+
+1 + if x then 2 else 3
+
+==>
+
+Program(BinaryExpr(Integer,
+  IfExpr(if, Identifier, ThenClause(then, Integer), ElseClause(else, Integer))))

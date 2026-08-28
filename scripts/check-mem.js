@@ -1,11 +1,16 @@
 // Regression guard for the LR-table blow-up documented in the grammar template.
-// Generates the grammar and runs @lezer/generator's buildParserFile under a
-// heap cap.  The healthy build peaks around ~3.35 GB; the historical blow-ups
-// (control as a left operand, or operators with a separate right-operand
-// nonterminal) run well past 4.5 GB.  A 4.6 GB cap passes today and fails loudly
-// if a future change reintroduces the explosion.
+// Generates the grammar and runs @lezer/generator's buildParserFile under a heap
+// cap.  The build peaks around ~365 MB, in the same range as @lezer/python (406
+// MB) and @lezer/javascript (561 MB) measured the same way.
 //
-//   node --max-old-space-size=4608 scripts/check-mem.js
+// It used to take ~3.4 GB, because each control construct spelled its own chain
+// of optional trailing clauses and those continuation contexts multiplied with
+// the ~24 operator precedence levels.  Giving every construct one shared clause
+// list fixed that.  A 768 MB cap leaves room for ordinary growth while failing
+// loudly if a change reintroduces the multiplication -- reverting to per-
+// construct clause sets alone costs ~1269 MB and would trip this.
+//
+//   node --max-old-space-size=768 scripts/check-mem.js
 //
 // (the `check:mem` npm script sets the cap for you).
 import { execFileSync } from 'child_process'
