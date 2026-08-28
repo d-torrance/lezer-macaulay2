@@ -52,7 +52,8 @@ f * g h
 
 ==>
 
-Program(BinaryExpr(Identifier, Application(Identifier, Identifier)))
+Program(
+  BinaryExpr(Identifier, ArithOp, Application(Identifier, Identifier)))
 
 # Element access binds tighter than application
 
@@ -60,7 +61,8 @@ f # g h
 
 ==>
 
-Program(Application(BinaryExpr(Identifier, Identifier), Identifier))
+Program(
+  Application(BinaryExpr(Identifier, DerefOp, Identifier), Identifier))
 
 # Adjacency does not cross a newline
 
@@ -69,7 +71,9 @@ c d
 
 ==>
 
-Program(Application(Identifier, Identifier), Application(Identifier, Identifier))
+Program(
+  Application(Identifier, Identifier),
+  Application(Identifier, Identifier))
 
 # Application to a non-ASCII identifier
 
@@ -85,7 +89,8 @@ Program(Application(Identifier, Application(Identifier, Identifier)))
 
 ==>
 
-Program(Application(Identifier, BraceExpr(CommaList(Identifier, Identifier))))
+Program(
+  Application(Identifier, BraceExpr(CommaList(Identifier, Identifier))))
 
 # Application to a Greek identifier
 

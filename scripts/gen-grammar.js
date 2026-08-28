@@ -35,6 +35,87 @@ const ADJ_IDX = 56                    // golys-specific, matches tree-sitter
 // `,` (sequence) is not a binary operator here: it builds a CommaList instead.
 const COMMA_PREC = 10
 
+// --- Operator node buckets ---
+// Operators are grouped into a handful of named nodes so `styleTags` can reach
+// them, the way @lezer/python and @lezer/javascript do (ArithOp, CompareOp,
+// LogicOp, BitOp, UpdateOp, ...).  Without a node there is nothing to tag, and a
+// theme such as one-dark -- which colours `t.operator` -- leaves every symbolic
+// operator uncoloured while `and`/`or` (specialized keywords) get a colour.
+//
+// Buckets are keyed by M2 precedence level.  Where a level has no analogue in
+// those languages (the range `..`, coercion `:`, output `<<`, the postfix
+// operators) it gets the generic `Operator` node, still tagged `t.operator`, so
+// everything is coloured consistently.  Every specific operator tag is a CHILD
+// of `t.operator` in @lezer/highlight, so a theme that styles only `t.operator`
+// covers the lot.
+//
+// Word-shaped operators (`and`, `or`, `xor`, `not`) are deliberately NOT wrapped:
+// they are already specialized keyword nodes tagged `t.operatorKeyword`, which is
+// exactly how @lezer/python handles `and`/`or`/`not`.
+const BUCKET = {
+  70: 'DerefOp',                                   // element access, subscripts
+  66: 'ArithOp',  59: 'ArithOp',  58: 'ArithOp',   // composition, direct sum, *
+  57: 'ArithOp',  54: 'ArithOp',  52: 'ArithOp',   // quotient, tensor, cdot
+  50: 'ArithOp',  44: 'ArithOp',                   // additive, exterior power
+  48: 'Operator',                                  // range
+  46: 'BitOp',    42: 'BitOp',    38: 'BitOp',     // intersection, union, concat
+  39: 'Operator',                                  // coercion
+  35: 'CompareOp',
+  31: 'LogicOp',  29: 'LogicOp',  27: 'LogicOp',   // and, xor, or
+  25: 'LogicOp',  23: 'LogicOp',  21: 'LogicOp',   // implications
+  19: 'LogicOp',                                   // entailment
+  18: 'Operator',                                  // output <<
+  13: 'AssignOp',                                  // refined per symbol below
+  // prefix-only levels
+  61: 'DerefOp',  36: 'CompareOp', 34: 'LogicOp',
+  28: 'LogicOp',  26: 'LogicOp',  22: 'LogicOp',  20: 'LogicOp',
+  // postfix levels
+  72: 'Operator', 68: 'Operator', 64: 'Operator',
+}
+
+// M2 puts every assignment in one precedence level; python and javascript split
+// plain definition from augmented update, and javascript names the arrow.
+const ARROWS = new Set(['->', '=>'])
+// Spelled out rather than inferred from a trailing `=`: `:=` ends in `=` but
+// defines a symbol, it does not update one, and `>>` sits in the assignment
+// level while actually attaching options to a function.
+const DEFINITIONS = new Set(['=', ':=', '<-'])
+function bucketFor(prec, sym) {
+  if (prec === 13) {
+    if (ARROWS.has(sym)) return 'Arrow'
+    if (DEFINITIONS.has(sym)) return 'AssignOp'
+    if (sym.endsWith('=')) return 'UpdateOp'
+    return 'Operator'
+  }
+  return BUCKET[prec] || 'Operator'
+}
+
+// Split a group's symbols into (bucket -> symbols), keeping word operators out:
+// they stay bare `kw<...>` alternatives so they remain operatorKeyword nodes.
+function byBucket(prec, syms) {
+  const out = new Map()
+  for (const sym of syms) {
+    if (isWord(sym)) continue
+    const b = bucketFor(prec, sym)
+    if (!out.has(b)) out.set(b, [])
+    out.get(b).push(sym)
+  }
+  return out
+}
+
+// Emit `name[@name=Bucket] { ... }` rules for a group and return the pieces to
+// reference from the enclosing expression rule.
+function bucketRules(prefix, prec, syms, rules) {
+  const refs = []
+  for (const sym of syms) if (isWord(sym)) refs.push(tok(sym))
+  for (const [bucket, group] of byBucket(prec, syms)) {
+    const name = `${prefix}${prec}${bucket}`
+    rules.push(`${name}[@name=${bucket}] { ${longestFirst(group).map(tok).join(' | ')} }`)
+    refs.push(name)
+  }
+  return refs
+}
+
 // --- BinaryExpr (one faithful alternative per group) ---
 function genBinaryExpr() {
   const rules = []
@@ -51,15 +132,9 @@ function genBinaryExpr() {
   // shared `expr` (rather than a separate right-operand nonterminal) is what
   // keeps the LR table from exploding.
   for (const g of groups) {
-    const syms = longestFirst(g.symbols)
     const p = useP(g.precedence, g.associativity)
-    if (syms.length === 1) {
-      alts.push(`  expr !${p} ${tok(syms[0])} expr`)
-    } else {
-      const name = `binOp${g.precedence}`
-      rules.push(`${name} { ${syms.map(tok).join(' | ')} }`)
-      alts.push(`  expr !${p} ${name} expr`)
-    }
+    for (const ref of bucketRules('binOp', g.precedence, longestFirst(g.symbols), rules))
+      alts.push(`  expr !${p} ${ref} expr`)
   }
   return [...rules, '', `BinaryExpr {\n${alts.join(' |\n')}\n}`].join('\n')
 }
@@ -69,15 +144,9 @@ function genPostfixExpr() {
   const rules = []
   const alts = []
   for (const g of [...opInfo.postfix].sort((a, b) => a.precedence - b.precedence)) {
-    const syms = longestFirst(g.symbols)
     const p = useP(g.precedence)
-    if (syms.length === 1) {
-      alts.push(`  expr !${p} ${tok(syms[0])}`)
-    } else {
-      const name = `postfixOp${g.precedence}`
-      rules.push(`${name} { ${syms.map(tok).join(' | ')} }`)
-      alts.push(`  expr !${p} ${name}`)
-    }
+    for (const ref of bucketRules('postfixOp', g.precedence, longestFirst(g.symbols), rules))
+      alts.push(`  expr !${p} ${ref}`)
   }
   return [...rules, '', `PostfixExpr {\n${alts.join(' |\n')}\n}`].join('\n')
 }
@@ -122,13 +191,8 @@ function genUnaryExpr() {
       : g.symbols)
     if (!syms.length) continue
     const p = useP(g.precedence, g.binary ? null : precAssoc.get(g.precedence) ?? null)
-    if (syms.length === 1) {
-      alts.push(`  !${p} ${tok(syms[0])} expr`)
-    } else {
-      const name = `unaryOp${g.precedence}`
-      rules.push(`${name} { ${syms.map(tok).join(' | ')} }`)
-      alts.push(`  !${p} ${name} expr`)
-    }
+    for (const ref of bucketRules('unaryOp', g.precedence, syms, rules))
+      alts.push(`  !${p} ${ref} expr`)
   }
 
   return [...rules, '', `UnaryExpr {\n${alts.join(' |\n')}\n}`].join('\n')

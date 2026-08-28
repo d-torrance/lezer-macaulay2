@@ -213,7 +213,9 @@ Program(QuoteExpr(local, QuotedOperator))
 
 ==>
 
-Program(ParenExpr(CommaList(QuoteExpr(symbol, QuotedOperator), Identifier, Identifier)))
+Program(
+  ParenExpr(
+    CommaList(QuoteExpr(symbol, QuotedOperator), Identifier, Identifier)))
 
 # Quoted operator in installMethod
 
@@ -221,9 +223,15 @@ installMethod(symbol _, A, B, f)
 
 ==>
 
-Program(Application(Identifier,
-  ParenExpr(CommaList(QuoteExpr(symbol, QuotedOperator),
-    Identifier, Identifier, Identifier))))
+Program(
+  Application(
+    Identifier,
+    ParenExpr(
+      CommaList(
+        QuoteExpr(symbol, QuotedOperator),
+        Identifier,
+        Identifier,
+        Identifier))))
 
 # Quoted operator takes the longest match
 
@@ -247,7 +255,7 @@ Program(QuoteExpr(symbol, QuotedOperator))
 
 ==>
 
-Program(BinaryExpr(Integer, Integer))
+Program(BinaryExpr(Integer, Operator, Integer))
 
 # Half-open integer range without spaces
 
@@ -255,7 +263,7 @@ Program(BinaryExpr(Integer, Integer))
 
 ==>
 
-Program(BinaryExpr(Integer, Integer))
+Program(BinaryExpr(Integer, Operator, Integer))
 
 # Trailing-dot float is still a float
 
@@ -271,7 +279,7 @@ Program(Float)
 
 ==>
 
-Program(BinaryExpr(Float, Float))
+Program(BinaryExpr(Float, Operator, Float))
 
 # Hex literal followed by a range
 
@@ -279,7 +287,7 @@ Program(BinaryExpr(Float, Float))
 
 ==>
 
-Program(BinaryExpr(Integer, Integer))
+Program(BinaryExpr(Integer, Operator, Integer))
 
 # Range binds looser than application
 
@@ -287,7 +295,7 @@ f 1..2
 
 ==>
 
-Program(BinaryExpr(Application(Identifier, Integer), Integer))
+Program(BinaryExpr(Application(Identifier, Integer), Operator, Integer))
 
 # Subscripted variable range
 
@@ -295,10 +303,14 @@ ZZ/101[x_1..x_5]
 
 ==>
 
-Program(Application(BinaryExpr(Identifier, Integer),
-  BracketExpr(BinaryExpr(
-    BinaryExpr(Identifier, Integer),
-    BinaryExpr(Identifier, Integer)))))
+Program(
+  Application(
+    BinaryExpr(Identifier, ArithOp, Integer),
+    BracketExpr(
+      BinaryExpr(
+        BinaryExpr(Identifier, DerefOp, Integer),
+        Operator,
+        BinaryExpr(Identifier, DerefOp, Integer)))))
 
 # Quote a word-shaped operator
 

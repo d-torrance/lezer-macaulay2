@@ -43,7 +43,12 @@ configure the parser yourself.
   identifiers (with `'` and `$`).
 - Comments: `--` line, `-* … *-` block, `#!` shebang.
 - The full Macaulay2 operator table — binary, prefix, and postfix — with
-  faithful per-group precedence and associativity.
+  faithful per-group precedence and associativity. Operators appear in the tree
+  as `ArithOp`, `CompareOp`, `LogicOp`, `BitOp`, `DerefOp`, `AssignOp`,
+  `UpdateOp`, `Arrow` and a generic `Operator`, mirroring `@lezer/python` and
+  `@lezer/javascript` so themes can style them. Word operators (`and`, `or`,
+  `xor`, `not`) stay keyword nodes tagged `t.operatorKeyword`, as in
+  `@lezer/python`.
 - Function application by adjacency (`f x`, `f(x)`, `f[x]`, `f<|x|>`), with
   `#`/`.` member access binding tighter than application.
 - Control constructs: `if`/`then`/`else`, `while`, `for` (`from`/`to`/`in`/

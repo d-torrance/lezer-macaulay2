@@ -76,7 +76,8 @@ map(R,,f)
 
 ==>
 
-Program(Application(Identifier, ParenExpr(CommaList(Identifier, Identifier))))
+Program(
+  Application(Identifier, ParenExpr(CommaList(Identifier, Identifier))))
 
 # Leading omitted argument
 

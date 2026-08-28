@@ -4,7 +4,7 @@ a + b
 
 ==>
 
-Program(BinaryExpr(Identifier, Identifier))
+Program(BinaryExpr(Identifier, ArithOp, Identifier))
 
 # Subtraction
 
@@ -12,7 +12,7 @@ a - b
 
 ==>
 
-Program(BinaryExpr(Identifier, Identifier))
+Program(BinaryExpr(Identifier, ArithOp, Identifier))
 
 # Multiplication
 
@@ -20,7 +20,7 @@ a * b
 
 ==>
 
-Program(BinaryExpr(Identifier, Identifier))
+Program(BinaryExpr(Identifier, ArithOp, Identifier))
 
 # Division
 
@@ -28,7 +28,7 @@ a / b
 
 ==>
 
-Program(BinaryExpr(Identifier, Identifier))
+Program(BinaryExpr(Identifier, ArithOp, Identifier))
 
 # Integer division
 
@@ -36,7 +36,7 @@ a // b
 
 ==>
 
-Program(BinaryExpr(Identifier, Identifier))
+Program(BinaryExpr(Identifier, ArithOp, Identifier))
 
 # Modulo
 
@@ -44,7 +44,7 @@ a % b
 
 ==>
 
-Program(BinaryExpr(Identifier, Identifier))
+Program(BinaryExpr(Identifier, ArithOp, Identifier))
 
 # Power
 
@@ -52,7 +52,7 @@ a ^ b
 
 ==>
 
-Program(BinaryExpr(Identifier, Identifier))
+Program(BinaryExpr(Identifier, DerefOp, Identifier))
 
 # Tensor product
 
@@ -60,7 +60,7 @@ a ** b
 
 ==>
 
-Program(BinaryExpr(Identifier, Identifier))
+Program(BinaryExpr(Identifier, ArithOp, Identifier))
 
 # Comparison
 
@@ -68,7 +68,7 @@ a == b
 
 ==>
 
-Program(BinaryExpr(Identifier, Identifier))
+Program(BinaryExpr(Identifier, CompareOp, Identifier))
 
 # Not equal
 
@@ -76,7 +76,7 @@ a != b
 
 ==>
 
-Program(BinaryExpr(Identifier, Identifier))
+Program(BinaryExpr(Identifier, CompareOp, Identifier))
 
 # Less than
 
@@ -84,7 +84,7 @@ a < b
 
 ==>
 
-Program(BinaryExpr(Identifier, Identifier))
+Program(BinaryExpr(Identifier, CompareOp, Identifier))
 
 # Greater than
 
@@ -92,7 +92,7 @@ a > b
 
 ==>
 
-Program(BinaryExpr(Identifier, Identifier))
+Program(BinaryExpr(Identifier, CompareOp, Identifier))
 
 # Assignment
 
@@ -100,7 +100,7 @@ a = b
 
 ==>
 
-Program(BinaryExpr(Identifier, Identifier))
+Program(BinaryExpr(Identifier, AssignOp, Identifier))
 
 # Define
 
@@ -108,7 +108,7 @@ a := b
 
 ==>
 
-Program(BinaryExpr(Identifier, Identifier))
+Program(BinaryExpr(Identifier, AssignOp, Identifier))
 
 # Arrow
 
@@ -116,7 +116,7 @@ a -> b
 
 ==>
 
-Program(BinaryExpr(Identifier, Identifier))
+Program(BinaryExpr(Identifier, Arrow, Identifier))
 
 # Output
 
@@ -124,7 +124,7 @@ a << b
 
 ==>
 
-Program(BinaryExpr(Identifier, Identifier))
+Program(BinaryExpr(Identifier, Operator, Identifier))
 
 # Sequence (comma)
 
@@ -140,7 +140,7 @@ a # b
 
 ==>
 
-Program(BinaryExpr(Identifier, Identifier))
+Program(BinaryExpr(Identifier, DerefOp, Identifier))
 
 # Element access with dot
 
@@ -148,7 +148,7 @@ a . b
 
 ==>
 
-Program(BinaryExpr(Identifier, Identifier))
+Program(BinaryExpr(Identifier, DerefOp, Identifier))
 
 # Underscore subscript
 
@@ -156,7 +156,7 @@ a _ b
 
 ==>
 
-Program(BinaryExpr(Identifier, Identifier))
+Program(BinaryExpr(Identifier, DerefOp, Identifier))
 
 # Precedence: mult before add
 
@@ -164,7 +164,11 @@ a + b * c
 
 ==>
 
-Program(BinaryExpr(Identifier, BinaryExpr(Identifier, Identifier)))
+Program(
+  BinaryExpr(
+    Identifier,
+    ArithOp,
+    BinaryExpr(Identifier, ArithOp, Identifier)))
 
 # Precedence: add before comparison
 
@@ -172,7 +176,11 @@ a == b + c
 
 ==>
 
-Program(BinaryExpr(Identifier, BinaryExpr(Identifier, Identifier)))
+Program(
+  BinaryExpr(
+    Identifier,
+    CompareOp,
+    BinaryExpr(Identifier, ArithOp, Identifier)))
 
 # Precedence: comparison before assignment
 
@@ -180,7 +188,11 @@ a = b == c
 
 ==>
 
-Program(BinaryExpr(Identifier, BinaryExpr(Identifier, Identifier)))
+Program(
+  BinaryExpr(
+    Identifier,
+    AssignOp,
+    BinaryExpr(Identifier, CompareOp, Identifier)))
 
 # Left-associative addition
 
@@ -188,7 +200,11 @@ a + b + c
 
 ==>
 
-Program(BinaryExpr(BinaryExpr(Identifier, Identifier), Identifier))
+Program(
+  BinaryExpr(
+    BinaryExpr(Identifier, ArithOp, Identifier),
+    ArithOp,
+    Identifier))
 
 # Right-associative assignment
 
@@ -196,7 +212,11 @@ a = b = c
 
 ==>
 
-Program(BinaryExpr(Identifier, BinaryExpr(Identifier, Identifier)))
+Program(
+  BinaryExpr(
+    Identifier,
+    AssignOp,
+    BinaryExpr(Identifier, AssignOp, Identifier)))
 
 # Unary minus
 
@@ -204,7 +224,7 @@ Program(BinaryExpr(Identifier, BinaryExpr(Identifier, Identifier)))
 
 ==>
 
-Program(UnaryExpr(Identifier))
+Program(UnaryExpr(ArithOp, Identifier))
 
 # Unary not
 
@@ -220,7 +240,7 @@ a!
 
 ==>
 
-Program(PostfixExpr(Identifier))
+Program(PostfixExpr(Identifier, Operator))
 
 # Composition operator
 
@@ -228,7 +248,7 @@ f @@ g
 
 ==>
 
-Program(BinaryExpr(Identifier, Identifier))
+Program(BinaryExpr(Identifier, ArithOp, Identifier))
 
 # And operator
 
@@ -252,7 +272,7 @@ a ?? b
 
 ==>
 
-Program(BinaryExpr(Identifier, Identifier))
+Program(BinaryExpr(Identifier, LogicOp, Identifier))
 
 # Range
 
@@ -260,7 +280,7 @@ a..b
 
 ==>
 
-Program(BinaryExpr(Identifier, Identifier))
+Program(BinaryExpr(Identifier, Operator, Identifier))
 
 # Augmented assignment
 
@@ -268,7 +288,7 @@ a += b
 
 ==>
 
-Program(BinaryExpr(Identifier, Identifier))
+Program(BinaryExpr(Identifier, UpdateOp, Identifier))
 
 # Direct sum
 
@@ -276,7 +296,7 @@ a @ b
 
 ==>
 
-Program(BinaryExpr(Identifier, Identifier))
+Program(BinaryExpr(Identifier, ArithOp, Identifier))
 
 # Union
 
@@ -284,7 +304,7 @@ a | b
 
 ==>
 
-Program(BinaryExpr(Identifier, Identifier))
+Program(BinaryExpr(Identifier, BitOp, Identifier))
 
 # Intersection
 
@@ -292,7 +312,7 @@ a & b
 
 ==>
 
-Program(BinaryExpr(Identifier, Identifier))
+Program(BinaryExpr(Identifier, BitOp, Identifier))
 
 # Exterior power
 
@@ -300,7 +320,7 @@ a ^^ b
 
 ==>
 
-Program(BinaryExpr(Identifier, Identifier))
+Program(BinaryExpr(Identifier, ArithOp, Identifier))
 
 # Vertical concatenation
 
@@ -308,7 +328,7 @@ a || b
 
 ==>
 
-Program(BinaryExpr(Identifier, Identifier))
+Program(BinaryExpr(Identifier, BitOp, Identifier))
 
 # Coercion
 
@@ -316,7 +336,7 @@ a : b
 
 ==>
 
-Program(BinaryExpr(Identifier, Identifier))
+Program(BinaryExpr(Identifier, Operator, Identifier))
 
 # Return
 
@@ -340,7 +360,7 @@ a·b
 
 ==>
 
-Program(BinaryExpr(Identifier, Identifier))
+Program(BinaryExpr(Identifier, ArithOp, Identifier))
 
 # Unicode boxtimes without spaces
 
@@ -348,7 +368,7 @@ a⊠b
 
 ==>
 
-Program(BinaryExpr(Identifier, Identifier))
+Program(BinaryExpr(Identifier, ArithOp, Identifier))
 
 # Unicode cdot assignment takes the longest match
 
@@ -356,7 +376,7 @@ a·=b
 
 ==>
 
-Program(BinaryExpr(Identifier, Identifier))
+Program(BinaryExpr(Identifier, UpdateOp, Identifier))
 
 # Non-operator unicode stays part of the identifier
 
@@ -372,4 +392,4 @@ Program(Identifier)
 
 ==>
 
-Program(BinaryExpr(Identifier, Identifier))
+Program(BinaryExpr(Identifier, ArithOp, Identifier))

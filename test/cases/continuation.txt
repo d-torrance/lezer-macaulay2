@@ -9,9 +9,12 @@ else (
 
 ==>
 
-Program(IfExpr(if, Identifier,
-  ThenClause(then, ParenExpr(Identifier)),
-  ElseClause(else, ParenExpr(Identifier))))
+Program(
+  IfExpr(
+    if,
+    Identifier,
+    ThenClause(then, ParenExpr(Identifier)),
+    ElseClause(else, ParenExpr(Identifier))))
 
 # Newline before then
 
@@ -21,9 +24,12 @@ else b
 
 ==>
 
-Program(IfExpr(if, Identifier,
-  ThenClause(then, Identifier),
-  ElseClause(else, Identifier)))
+Program(
+  IfExpr(
+    if,
+    Identifier,
+    ThenClause(then, Identifier),
+    ElseClause(else, Identifier)))
 
 # Newline before and
 
@@ -50,7 +56,7 @@ x
 
 ==>
 
-Program(BinaryExpr(Identifier, Identifier))
+Program(BinaryExpr(Identifier, BitOp, Identifier))
 
 # Newline before arrow
 
@@ -59,7 +65,7 @@ f x
 
 ==>
 
-Program(BinaryExpr(Application(Identifier, Identifier), Integer))
+Program(BinaryExpr(Application(Identifier, Identifier), Arrow, Integer))
 
 # Newline before range
 
@@ -68,7 +74,7 @@ a
 
 ==>
 
-Program(BinaryExpr(Identifier, Identifier))
+Program(BinaryExpr(Identifier, Operator, Identifier))
 
 # Comment between clause and else
 
@@ -78,10 +84,13 @@ else b
 
 ==>
 
-Program(IfExpr(if, Identifier,
-  ThenClause(then, Identifier),
-  LineComment,
-  ElseClause(else, Identifier)))
+Program(
+  IfExpr(
+    if,
+    Identifier,
+    ThenClause(then, Identifier),
+    LineComment,
+    ElseClause(else, Identifier)))
 
 # Block comment between clause and else
 
@@ -93,10 +102,13 @@ else b
 
 ==>
 
-Program(IfExpr(if, Identifier,
-  ThenClause(then, Identifier),
-  BlockComment,
-  ElseClause(else, Identifier)))
+Program(
+  IfExpr(
+    if,
+    Identifier,
+    ThenClause(then, Identifier),
+    BlockComment,
+    ElseClause(else, Identifier)))
 
 # Prefix-capable operator still starts a statement
 
@@ -105,7 +117,7 @@ a
 
 ==>
 
-Program(Identifier, UnaryExpr(Identifier))
+Program(Identifier, UnaryExpr(ArithOp, Identifier))
 
 # Prefix deduction starts a statement, unlike infix union
 
@@ -114,7 +126,7 @@ a
 
 ==>
 
-Program(Identifier, UnaryExpr(Identifier))
+Program(Identifier, UnaryExpr(LogicOp, Identifier))
 
 # Prefix output starts a statement
 
@@ -123,7 +135,7 @@ a
 
 ==>
 
-Program(Identifier, UnaryExpr(Identifier))
+Program(Identifier, UnaryExpr(Operator, Identifier))
 
 # Ordinary statements still separate
 
@@ -132,4 +144,6 @@ b = 2
 
 ==>
 
-Program(BinaryExpr(Identifier, Integer), BinaryExpr(Identifier, Integer))
+Program(
+  BinaryExpr(Identifier, AssignOp, Integer),
+  BinaryExpr(Identifier, AssignOp, Integer))
