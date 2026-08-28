@@ -21,10 +21,17 @@
   "type": "module",
   "main": "dist/index.cjs",
   "module": "dist/index.js",
+  "types": "dist/index.d.ts",
   "exports": {
     ".": {
-      "import": "./dist/index.js",
-      "require": "./dist/index.cjs"
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
     }
   },
   "files": [
@@ -35,13 +42,14 @@
   "scripts": {
     "generate": "node scripts/gen-grammar.js",
     "prebuild": "npm run generate",
-    "build": "rollup -c rollup.config.js",
+    "build": "rollup -c rollup.config.js && cp src/index.d.ts src/index.d.cts dist/",
     "test": "mocha test/test.js",
     "check:mem": "node --max-old-space-size=768 scripts/check-mem.js",
     "check:corpus": "node --stack-size=8000 scripts/check-corpus.js",
     "prepare": "npm run build"
   },
   "dependencies": {
+    "@lezer/common": "^1.0.0",
     "@lezer/highlight": "^1.0.0",
     "@lezer/lr": "^1.0.0"
   },
@@ -50,5 +58,6 @@
     "mocha": "^10.0.0",
     "rollup": "^4.0.0"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "sideEffects": false
 }
