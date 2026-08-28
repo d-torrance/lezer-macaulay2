@@ -8,19 +8,36 @@
 //
 // Skips (exit 0) when no package directory is available, so it can sit in front
 // of a build on a machine that has no M2 checkout.
+import { execFileSync } from 'child_process'
 import { readdirSync, readFileSync, statSync } from 'fs'
 import { join, dirname } from 'path'
 import { fileURLToPath } from 'url'
 import { parser } from '../dist/index.js'
 
-// Raise these as the grammar improves; never lower one to make a run pass.
-const MIN_CLEAN = 300
-const MAX_ERRORS = 0
+// Every package must parse with zero error nodes.  Expressed as "no errors"
+// rather than a file count so the check is meaningful against any corpus: an
+// installed M2 ships a slightly different set of packages than a source
+// checkout.  Never relax this to make a run pass.
+const MIN_FILES = 50   // guard against a wrong directory passing vacuously
+
+// Ask the installed M2 where its packages live.  Works on any machine with M2
+// on PATH, whatever the install layout.
+function installedPackageDir() {
+  try {
+    const prefix = execFileSync('M2',
+      ['--no-prompts', '--stop', '-q', '-e', 'print prefixDirectory; exit 0'],
+      { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })
+      .trim().split('\n').pop().trim()
+    return prefix && join(prefix, 'share', 'Macaulay2')
+  } catch { return null }
+}
 
 const CANDIDATES = [
   process.argv[2],
   process.env.M2_PACKAGES,
+  // A source checkout sitting next to this repo.
   join(dirname(fileURLToPath(import.meta.url)), '../../M2/M2/Macaulay2/packages'),
+  installedPackageDir(),
 ].filter(Boolean)
 
 const dir = CANDIDATES.find(d => { try { return statSync(d).isDirectory() } catch { return false } })
@@ -81,13 +98,18 @@ for (const file of files) {
 }
 
 worst.sort((a, b) => b[1] - a[1])
+console.log(`corpus: ${dir}`)
 for (const [file, n, msg] of worst.slice(0, 20))
   console.log(`${String(n).padStart(4)}  ${file.split('/').pop().padEnd(34)} ${msg}`)
 
 console.log(`\n${clean}/${files.length} files parse clean, ${errors} error nodes`)
 
-if (clean < MIN_CLEAN || errors > MAX_ERRORS) {
-  console.error(`\nREGRESSION: expected >= ${MIN_CLEAN} clean and <= ${MAX_ERRORS} errors`)
+if (files.length < MIN_FILES) {
+  console.error(`\nonly ${files.length} packages found in ${dir}; expected at least ${MIN_FILES}`)
   process.exit(1)
 }
-console.log(`baseline held (>= ${MIN_CLEAN} clean, <= ${MAX_ERRORS} errors)`)
+if (errors > 0) {
+  console.error(`\nREGRESSION: every package must parse with zero error nodes`)
+  process.exit(1)
+}
+console.log('baseline held (every package parses clean)')

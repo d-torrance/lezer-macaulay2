@@ -33,8 +33,19 @@ jobs:
       - name: LR table still builds under the heap cap
         run: npm run check:mem
 
+  # Two corpora, because they catch different things.  The git checkout is
+  # Macaulay2 development, so it is the canary for syntax the grammar has never
+  # seen; the PPA release is what users actually run.  The PPA also gives us an
+  # M2 binary, which exercises check-corpus.js's installed-M2 discovery path.
   corpus:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - source: development
+          - source: stable
+    name: corpus (${{ matrix.source }})
     steps:
       - uses: actions/checkout@v4
 
@@ -45,12 +56,30 @@ jobs:
 
       - run: npm ci
 
-      - name: Check out Macaulay2 for the package corpus
+      - name: Check out Macaulay2 development for the package corpus
+        if: matrix.source == 'development'
         uses: actions/checkout@v4
         with:
           repository: Macaulay2/M2
           path: M2-corpus
           sparse-checkout: M2/Macaulay2/packages
 
-      - name: Parse every Macaulay2 package
+      - name: Parse every package (development)
+        if: matrix.source == 'development'
         run: npm run check:corpus -- M2-corpus/M2/Macaulay2/packages
+
+      # The Macaulay2 in Ubuntu is a couple of years old; the PPA tracks the
+      # current stable release.
+      - name: Install Macaulay2 from the PPA
+        if: matrix.source == 'stable'
+        run: |
+          sudo add-apt-repository -y ppa:macaulay2/macaulay2
+          sudo apt-get update
+          sudo apt-get install -y macaulay2
+          M2 --version
+
+      # No path argument: check-corpus.js asks the M2 binary where its packages
+      # are, so this also tests that discovery.
+      - name: Parse every package (stable, auto-discovered)
+        if: matrix.source == 'stable'
+        run: npm run check:corpus

@@ -109,9 +109,14 @@ npm run check:corpus   # parse every package in a Macaulay2 checkout
 
 `check:corpus` is the check that catches constructs real Macaulay2 uses and
 the grammar does not; `test/cases` only covers snippets written with this
-grammar in mind. It looks for `../M2/M2/Macaulay2/packages`, takes a path
-argument, or reads `M2_PACKAGES`, and skips if it finds nothing. The current
-baseline is all 300 packages parsing with zero error nodes.
+grammar in mind. Every package must parse with zero error nodes.
+
+It finds a corpus by trying, in order: a path argument, `$M2_PACKAGES`, an M2
+source checkout beside this repo (`../M2/M2/Macaulay2/packages`), and finally
+the packages of an installed M2, which it locates by asking the binary for its
+`prefixDirectory`. If none of those exist it prints a note and exits 0, so it
+is safe to run without an M2. CI runs it against both Macaulay2 development
+and the current stable release from `ppa:macaulay2/macaulay2`.
 
 ### Notes on the grammar design
 
