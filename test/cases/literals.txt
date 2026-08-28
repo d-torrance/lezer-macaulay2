@@ -142,3 +142,101 @@ Program(Integer, String)
 ==>
 
 Program(Integer, String)
+
+# Quote an identifier
+
+symbol x
+
+==>
+
+Program(QuoteExpr(symbol, Identifier))
+
+# Quote with global
+
+global x
+
+==>
+
+Program(QuoteExpr(global, Identifier))
+
+# Quote with local
+
+local x
+
+==>
+
+Program(QuoteExpr(local, Identifier))
+
+# Quote with threadLocal
+
+threadLocal x
+
+==>
+
+Program(QuoteExpr(threadLocal, Identifier))
+
+# Quote with threadVariable
+
+threadVariable x
+
+==>
+
+Program(QuoteExpr(threadVariable, Identifier))
+
+# Quote an operator
+
+symbol *
+
+==>
+
+Program(QuoteExpr(symbol, QuotedOperator))
+
+# Quote an operator with global
+
+global <<
+
+==>
+
+Program(QuoteExpr(global, QuotedOperator))
+
+# Quote an operator with local
+
+local ==
+
+==>
+
+Program(QuoteExpr(local, QuotedOperator))
+
+# Quoted operator method key
+
+(symbol ==, A, B)
+
+==>
+
+Program(ParenExpr(CommaList(QuoteExpr(symbol, QuotedOperator), Identifier, Identifier)))
+
+# Quoted operator in installMethod
+
+installMethod(symbol _, A, B, f)
+
+==>
+
+Program(Application(Identifier,
+  ParenExpr(CommaList(QuoteExpr(symbol, QuotedOperator),
+    Identifier, Identifier, Identifier))))
+
+# Quoted operator takes the longest match
+
+symbol ..<
+
+==>
+
+Program(QuoteExpr(symbol, QuotedOperator))
+
+# Quote the sum-of-twists operator
+
+symbol (*)
+
+==>
+
+Program(QuoteExpr(symbol, QuotedOperator))

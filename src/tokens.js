@@ -1,7 +1,7 @@
 import { ExternalTokenizer } from "@lezer/lr"
 import {
   BlockComment, TripleSlashString, ShebangComment,
-  appSpace, appIndex, sep
+  appSpace, appIndex, sep, QuotedOperator
 } from "./macaulay2.grammar.terms"
 import { ALL_OPS, INFIX_ONLY, CONTINUE_WORDS, DEBUG_KW } from "./operator-data.js"
 
@@ -39,6 +39,20 @@ export const shebangTokens = new ExternalTokenizer(input => {
   if (input.pos > 0 && input.peek(-1) != 10 /* \n */) return
   while (input.next >= 0 && input.next != 10) input.advance()
   input.acceptToken(ShebangComment)
+})
+
+// The name quoted by `symbol`/`global`/`local`/`threadLocal`/`threadVariable`
+// when it is an OPERATOR rather than an identifier -- `symbol ==`, `symbol _`,
+// `global <<`.  This token is only shiftable directly after a quote keyword, so
+// no further context is needed; matching longest-first keeps `symbol ==>` from
+// being read as `symbol ==`.
+export const quotedOpTokens = new ExternalTokenizer((input, stack) => {
+  if (!stack.canShift(QuotedOperator)) return
+  for (const op of ALL_OPS) {
+    let i = 0
+    while (i < op.length && input.peek(i) == op.charCodeAt(i)) i++
+    if (i == op.length) return input.acceptToken(QuotedOperator, op.length)
+  }
 })
 
 // --- Adjacency / statement-gap scanner ---------------------------------------

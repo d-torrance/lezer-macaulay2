@@ -10,6 +10,11 @@
 // All three are lowercase so they stay out of the syntax tree; `appSpace` is
 // the Lezer analogue of M2's SPACE method key.
 @external tokens gapTokens from "./tokens.js" { appSpace, appIndex, sep }
+// An operator being quoted by `symbol`/`global`/`local`/... .  Scanned externally
+// rather than spelled as a ~100-way alternation of literal tokens, which cost
+// ~850 MB of LR table for no expressive gain: the token is only shiftable
+// directly after a quote keyword, so the scanner needs no other context.
+@external tokens quotedOpTokens from "./tokens.js" { QuotedOperator }
 
 // `space` includes newlines: a newline that is *not* a statement boundary (e.g.
 // after a binary operator, where `sep` cannot shift) is skipped as a line
@@ -117,9 +122,14 @@ ListClause   { kw<"list"> expr }
 DoClause     { kw<"do"> expr }
 ExceptClause { kw<"except"> Identifier }
 
+// The quoted name may be an OPERATOR rather than an identifier: M2 method keys
+// such as `(symbol ==, Ring, Ring)` and `installMethod(symbol _, ...)` are how
+// operator methods are named, and they fill package documentation.  The quote
+// keywords are @specialize'd, so a quote keyword is never itself an expression
+// and the operator that follows is unambiguously the quoted name.
 QuoteExpr {
   (kw<"symbol"> | kw<"global"> | kw<"local"> |
-   kw<"threadLocal"> | kw<"threadVariable">) Identifier
+   kw<"threadLocal"> | kw<"threadVariable">) (Identifier | QuotedOperator)
 }
 
 kw<term> { @specialize[@name={term}]<Identifier, term> }

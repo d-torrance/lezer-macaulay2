@@ -9,6 +9,7 @@ export const macaulay2Highlight = styleTags({
   BlockComment: t.blockComment,
   ShebangComment: t.lineComment,
   Identifier: t.variableName,
+  QuotedOperator: t.operator,
   "if then else when list do": t.controlKeyword,
   "for while in from to": t.controlKeyword,
   "return break continue": t.controlKeyword,
