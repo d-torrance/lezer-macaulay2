@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [20, 22]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+
+      - run: npm ci
+
+      # `npm ci` runs prepare, which builds; this checks the committed
+      # src/macaulay2.grammar and src/operator-data.js match their generator.
+      - name: Generated files are up to date
+        run: |
+          npm run generate
+          git diff --exit-code src/
+
+      - run: npm test
+
+      - name: LR table still builds under the heap cap
+        run: npm run check:mem
+
+  corpus:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Check out Macaulay2 for the package corpus
+        uses: actions/checkout@v4
+        with:
+          repository: Macaulay2/M2
+          path: M2-corpus
+          sparse-checkout: M2/Macaulay2/packages
+
+      - name: Parse every Macaulay2 package
+        run: npm run check:corpus -- M2-corpus/M2/Macaulay2/packages

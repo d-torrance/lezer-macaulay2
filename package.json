@@ -2,6 +2,22 @@
   "name": "lezer-macaulay2",
   "version": "0.1.0",
   "description": "Lezer parser for the Macaulay2 language",
+  "keywords": [
+    "lezer",
+    "codemirror",
+    "macaulay2",
+    "parser",
+    "syntax-highlighting"
+  ],
+  "homepage": "https://github.com/d-torrance/lezer-macaulay2#readme",
+  "bugs": {
+    "url": "https://github.com/d-torrance/lezer-macaulay2/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/d-torrance/lezer-macaulay2.git"
+  },
+  "author": "Doug Torrance",
   "type": "module",
   "main": "dist/index.cjs",
   "module": "dist/index.js",
@@ -13,16 +29,17 @@
   },
   "files": [
     "dist/",
-    "src/"
+    "src/",
+    "LICENSE"
   ],
   "scripts": {
     "generate": "node scripts/gen-grammar.js",
     "prebuild": "npm run generate",
     "build": "NODE_OPTIONS=--max-old-space-size=6144 rollup -c rollup.config.js",
-    "check:mem": "node --max-old-space-size=4608 scripts/check-mem.js",
     "test": "mocha test/test.js",
-    "prepare": "npm run build",
-    "check:corpus": "node --stack-size=8000 scripts/check-corpus.js"
+    "check:mem": "node --max-old-space-size=4608 scripts/check-mem.js",
+    "check:corpus": "node --stack-size=8000 scripts/check-corpus.js",
+    "prepare": "npm run build"
   },
   "dependencies": {
     "@lezer/highlight": "^1.0.0",
