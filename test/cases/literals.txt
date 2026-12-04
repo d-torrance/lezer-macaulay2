@@ -76,6 +76,14 @@ Program(Float)
 
 Program(Float)
 
+# Float starting with dot after an identifier
+
+x.5
+
+==>
+
+Program(Application(Identifier, Float))
+
 # Float with p exponent
 
 1p32

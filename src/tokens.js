@@ -297,7 +297,8 @@ export const spaceTokens = new ExternalTokenizer((input, stack) => {
     return
   }
 
-  // Numeric, list, and string operands.
-  if ((isDigit(c) || c == 123 /* { */ || c == 34 /* " */) && canSpace)
+  // Numeric (including `.5`), list, and string operands.
+  if ((isDigit(c) || c == 123 /* { */ || c == 34 /* " */ ||
+       (c == 46 /* . */ && isDigit(input.peek(n + 1)))) && canSpace)
     input.acceptToken(appSpace, n)
 })
