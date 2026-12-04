@@ -55,7 +55,7 @@ Code { codeLine+ }
 Verbatim { verbatimLine+ }
 
 // TeX, with @...@ escaping to a Macaulay2 expression (mounted in index.js).
-Prose { (text | Escape | InlineCode | Math)+ }
+Prose { (text | Escape | InlineCode | Math | Bold | Em | Italic | TT | HREF)+ }
 
 // An entry of Inputs or Outputs: a "name:Type -- abbreviation" head, whose
 // description is the more deeply indented lines that follow.
@@ -82,13 +82,21 @@ Entry { entryStart (textMarker Prose? | linkMarker? (Key | Prose)) Entry* dedent
     "\\[" (![\\@\n] | "\\" ![\]@\n])* "\\]"
   }
 
-  // Everything else on the line.  It never starts with whitespace, so it does
-  // not compete with `space`.  A `$`, `\(`, `\[`, or `\` that starts no Math
-  // is text too, since SimpleDoc hands TeX on unchecked.
+  // What TEX turns into BOLD, EM, ITALIC, TT, and HREF.
+  braced { (![{}@\n] | "{" ![{}@\n]* "}")* }
+  Bold { "{\\bf" braced "}" }
+  Em { "{\\em" braced "}" }
+  Italic { "{\\it" braced "}" }
+  TT { "{\\tt" braced "}" }
+  HREF { "\\url{" braced "}" }
+
+  // Everything else on the line.  It stops at `{` and `\u` so as not to
+  // swallow the tokens above, and a `$`, `\(`, `\[`, `{`, or `\` that starts
+  // none of them is text too, since SimpleDoc hands TeX on unchecked.
   text {
-    (![@$\\ \t\r\n] | "\\" ![@(\[\n]) (![@$\\\n] | "\\" ![@(\[\n])* |
-    "$" | "\\(" | "\\[" | "\\"
+    (![@$\\{ \t\r\n] | "\\" ![@(\[u\n]) (![@$\\{\n] | "\\" ![@(\[u\n])* |
+    "$" | "\\(" | "\\[" | "{" | "\\"
   }
 
-  @precedence { Escape, Math, text }
+  @precedence { Escape, Math, Bold, Em, Italic, TT, HREF, text }
 }

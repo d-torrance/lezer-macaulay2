@@ -83,3 +83,40 @@ Text
 ==>
 
 Docstring(Section(Keyword, Prose(⚠)))
+
+# TeX formatting
+
+Text
+  {\bf bold}, {\em em}, {\it italic}, {\tt mono}, and \url{https://macaulay2.com}
+
+==>
+
+Docstring(Section(Keyword, Prose(Bold, Em, Italic, TT, HREF)))
+
+# TeX formatting with nested braces
+
+Text
+  {\tt f(\{1, 2\})} and {\bf a {b} c}
+
+==>
+
+Docstring(Section(Keyword, Prose(TT, Bold)))
+
+# TeX formatting does not hold @...@
+
+Text
+  {\tt see @TO x@}
+
+==>
+
+Docstring(Section(Keyword, Prose(InlineCode)))
+
+# Unmatched TeX formatting is text
+
+Text
+  {\bf open, {\em
+  across} lines, \upsilon, and {plain}
+
+==>
+
+Docstring(Section(Keyword, Prose))
