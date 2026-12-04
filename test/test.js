@@ -5,6 +5,7 @@ import {
   parser as plainParser, simpleDocParser as plainSimpleDocParser, configureNesting
 } from "../dist/index.js"
 import { fileTests } from "@lezer/generator/test"
+import { highlightTree, tagHighlighter, tags as t } from "@lezer/highlight"
 import { readFileSync, readdirSync } from "fs"
 import { join, dirname } from "path"
 import { fileURLToPath } from "url"
@@ -35,6 +36,22 @@ describe("bracket props", () => {
       assert.deepEqual(type(open).prop(NodeProp.closedBy), [close])
       assert.deepEqual(type(close).prop(NodeProp.openedBy), [open])
     })
+})
+
+describe("punctuation tags", () => {
+  const highlighter = tagHighlighter([
+    { tag: t.paren, class: "paren" }, { tag: t.squareBracket, class: "square" },
+    { tag: t.brace, class: "brace" }, { tag: t.angleBracket, class: "angle" },
+    { tag: t.separator, class: "separator" }
+  ])
+  const src = "f(a, [b], {c}, <|d|>)"
+  const classes = {}
+  highlightTree(parser.parse(src), highlighter, (from, to, cls) => {
+    for (let i = from; i < to; i++) classes[src[i]] = cls
+  })
+  for (const [chars, cls] of [["()", "paren"], ["[]", "square"], ["{}", "brace"],
+                              ["<>", "angle"], [",", "separator"]])
+    it(`${chars} ${cls}`, () => { for (const c of chars) assert.equal(classes[c], cls) })
 })
 
 // Overlay mounts do not appear in a tree's string form, so look them up by
