@@ -2,8 +2,8 @@ import { LRParser } from "@lezer/lr"
 import { NodePropSource, Parser, ParseWrapper } from "@lezer/common"
 
 /// A Lezer parser for the Macaulay2 language, configured with highlighting
-/// tags. It leaves docstrings and `TEST` blocks as strings; configure it with
-/// `wrap: configureNesting()` to parse them too.
+/// tags. To also parse docstrings and `TEST` blocks, configure it with
+/// `wrap: configureNesting()`.
 export declare const parser: LRParser
 
 /// The `styleTags` props the exported parser is configured with. Only needed if
@@ -11,8 +11,8 @@ export declare const parser: LRParser
 export declare const macaulay2Highlight: NodePropSource
 
 /// A Lezer parser for SimpleDoc, the docstring language of `doc ///...///`,
-/// configured with highlighting tags. Like `parser`, it needs
-/// `wrap: configureNesting()` to parse the Macaulay2 inside a docstring.
+/// configured with highlighting tags. To also parse the Macaulay2 inside a
+/// docstring, configure it with `wrap: configureNesting()`.
 export declare const simpleDocParser: LRParser
 
 /// The `styleTags` props the exported SimpleDoc parser is configured with.
