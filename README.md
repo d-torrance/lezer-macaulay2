@@ -22,27 +22,39 @@ console.log(tree.toString())
 ```
 
 The exported `parser` is configured with highlighting tags. To use it in a
-CodeMirror 6 language, and to also parse docstrings and `TEST` blocks, configure
-it with the parse wrapper that `configureNesting()` returns:
+CodeMirror 6 language, and to also parse docstrings and `TEST` blocks, define
+the language first and then nest the language's own parser with the parse
+wrapper that `configureNesting()` returns:
 
 ```js
 import { LRLanguage, LanguageSupport } from "@codemirror/language"
-import { parser, configureNesting } from "lezer-macaulay2"
+import { parser, simpleDocParser, configureNesting } from "lezer-macaulay2"
 
-export const macaulay2 = new LanguageSupport(
-  LRLanguage.define({ parser: parser.configure({ wrap: configureNesting() }) })
-)
+const unnested = LRLanguage.define({
+  parser,
+  languageData: { commentTokens: { line: "--", block: { open: "-*", close: "*-" } } }
+})
+const simpleDoc = simpleDocParser.configure({
+  wrap: configureNesting({ macaulay2: unnested.parser })
+})
+
+export const macaulay2Support = new LanguageSupport(unnested.configure({
+  wrap: configureNesting({ macaulay2: unnested.parser, simpleDoc })
+}))
 ```
+
+`configureNesting`'s `macaulay2` option is the parser to nest for Macaulay2
+code, and its `simpleDoc` option the parser to nest for docstrings. Passing the
+language's parser, `unnested.parser`, is what makes the language's data (what
+toggling comments, bracket closing, and autocompletion look up, such as
+`commentTokens`) and any props you add (such as indentation or folding rules)
+apply in `TEST` bodies and in the code inside docstrings too. With
+`configureNesting()` alone, it nests this package's parsers, which have
+neither.
 
 `macaulay2Highlight` (the `styleTags` props) is also exported if you want to
 configure the parser yourself, and `simpleDocParser` and `simpleDocHighlight`
 are their SimpleDoc counterparts, for parsing a docstring on its own.
-
-A CodeMirror language that adds its own props, such as indentation or folding
-rules, should pass its parsers to
-`configureNesting({ macaulay2: …, simpleDoc: … })`. The `macaulay2` option is
-the Macaulay2 parser, and `simpleDoc` is the SimpleDoc parser. Without them,
-the nested code won't get those props.
 
 ## What it parses
 

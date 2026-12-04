@@ -24,8 +24,8 @@ export declare const simpleDocHighlight: NodePropSource
 ///
 /// By default it nests `parser`, and `simpleDocParser` set up to parse the
 /// Macaulay2 in a docstring. Pass your own, for example a CodeMirror
-/// language's parsers, so that props you add to them also apply to the code
-/// they nest.
+/// language's parsers, so that the language's data and the props you add to
+/// them also apply to the code they nest.
 export declare function configureNesting(config?: {
   macaulay2?: Parser,
   simpleDoc?: Parser
