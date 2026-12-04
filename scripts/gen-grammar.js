@@ -7,6 +7,13 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const opInfo = JSON.parse(readFileSync(join(root, 'src/operator-info.json'), 'utf8'))
 const template = readFileSync(join(root, 'src/macaulay2.grammar.template'), 'utf8')
 
+// Core's unicode synonyms (`⊗` for `**`, `→` for `->`, ...) parse exactly like
+// their targets, so add each to its target's groups.
+const SYNONYMS = opInfo.synonyms
+for (const g of [...opInfo.binary, ...opInfo.postfix, ...opInfo.unary])
+  for (const [syn, target] of Object.entries(SYNONYMS))
+    if (g.symbols.includes(target)) g.symbols.push(syn)
+
 function isWord(s) { return /^[a-zA-Z]/.test(s) }
 function tok(s) { return isWord(s) ? `kw<"${s}">` : JSON.stringify(s) }
 function longestFirst(syms) {
@@ -91,6 +98,7 @@ for (const [node, syms] of Object.entries(M2_CATEGORIES))
 // operators end in `=` without being augmented: `:=` assigns, `<=`/`>=`/`==`
 // compare, and `^<=`/`_>=` are documented operators in their own right.
 function bucketFor(sym) {
+  if (sym in SYNONYMS) sym = SYNONYMS[sym]
   return CATEGORY_OF.get(sym) || (sym.endsWith('=') ? 'AugmentedAssignmentOp' : 'Operator')
 }
 
