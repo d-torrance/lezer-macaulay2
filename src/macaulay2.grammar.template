@@ -58,7 +58,19 @@ stmt { Sequence | loose }
 loose { expr | definitionExpr }
 
 Definition { !def identifier }
-Identifier { identifier }
+Identifier { identifier ~param }
+
+// Parenthesized parameters, `(x, y) -> e`, and parallel assignment,
+// `(a, b) = (1, 2)`, define names too.  Whether `(x, y)` holds parameters is
+// only known at the operator after it, so the parser tries both readings
+// (`~param`) and prefers this one.  Both reduce to the generated
+// assignmentTarget before the operator, so they merge there instead of each
+// parsing the whole function body.
+parameters[@name=ParenExpr,@dynamicPrecedence=1] {
+  "(" (parameter | parameterSeq) ")"
+}
+parameterSeq[@name=Sequence] { parameter ("," parameter)+ }
+parameter[@name=Definition] { identifier ~param }
 
 name { Identifier | mathSymbol | Boolean | Nothing | BuiltinConstant | BuiltinType | BuiltinFunction }
 

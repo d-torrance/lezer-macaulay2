@@ -164,8 +164,9 @@ function genBinaryExpr() {
       ? `(expr | ${tightName(g.precedence)})`
       : assignment ? 'loose' : 'expr'
     const op = rowOperator('binOp', g.precedence, longestFirst(g.symbols), rules)
-    alts.push(`  expr !${p} ${op} ${rhs}`)
+    alts.push(`  ${assignment ? 'assignmentTarget' : 'expr'} !${p} ${op} ${rhs}`)
     if (assignment) {
+      rules.push(`assignmentTarget { expr !${p} | parameters }`)
       const defining = g.symbols.filter(s => DEFINING.includes(SYNONYMS[s] ?? s))
       const defOp = rowOperator('definitionOp', g.precedence, longestFirst(defining), rules)
       rules.push(`definitionExpr[@name=BinaryExpr] { Definition !${p} ${defOp} loose }`)

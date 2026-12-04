@@ -98,7 +98,19 @@ stmt { Sequence | loose }
 loose { expr | definitionExpr }
 
 Definition { !def identifier }
-Identifier { identifier }
+Identifier { identifier ~param }
+
+// Parenthesized parameters, `(x, y) -> e`, and parallel assignment,
+// `(a, b) = (1, 2)`, define names too.  Whether `(x, y)` holds parameters is
+// only known at the operator after it, so the parser tries both readings
+// (`~param`) and prefers this one.  Both reduce to the generated
+// assignmentTarget before the operator, so they merge there instead of each
+// parsing the whole function body.
+parameters[@name=ParenExpr,@dynamicPrecedence=1] {
+  "(" (parameter | parameterSeq) ")"
+}
+parameterSeq[@name=Sequence] { parameter ("," parameter)+ }
+parameter[@name=Definition] { identifier ~param }
 
 name { Identifier | mathSymbol | Boolean | Nothing | BuiltinConstant | BuiltinType | BuiltinFunction }
 
@@ -131,6 +143,7 @@ binOp13FunctionOp[@name=FunctionOp] { "->" | "→" }
 binOp13AssignmentOp[@name=AssignmentOp] { ":=" | "<-" | "←" | "=" }
 binOp13Operator[@name=Operator] { "=>" | ">>" | "⇒" | "≫" }
 binOp13 { binOp13AugmentedAssignmentOp | binOp13FunctionOp | binOp13AssignmentOp | binOp13Operator }
+assignmentTarget { expr !p13 | parameters }
 definitionOp13FunctionOp[@name=FunctionOp] { "->" | "→" }
 definitionOp13AssignmentOp[@name=AssignmentOp] { ":=" | "=" }
 definitionOp13 { definitionOp13FunctionOp | definitionOp13AssignmentOp }
@@ -170,7 +183,7 @@ binOp70FunctorOp[@name=FunctorOp] { "|_" }
 binOp70 { binOp70Operator | binOp70ArithmeticOp | binOp70AccessOp | binOp70FunctorOp }
 
 BinaryExpr {
-  expr !p13 binOp13 loose |
+  assignmentTarget !p13 binOp13 loose |
   expr !p18 binOp18Operator expr |
   expr !p19 binOp19Operator expr |
   expr !p21 binOp21Operator expr |
