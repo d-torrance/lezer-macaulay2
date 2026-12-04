@@ -118,3 +118,19 @@ Program(Sequence(Identifier, Identifier))
 ==>
 
 Program(ParenExpr)
+
+# Parentheses are named nodes
+
+(a)
+
+==>
+
+Program(ParenExpr("(", Identifier, ")"))
+
+# Angle bars are named nodes
+
+<|a|>
+
+==>
+
+Program(AngleBarList("<|", Identifier, "|>"))
