@@ -1,9 +1,20 @@
 import { ExternalTokenizer } from "@lezer/lr"
 import {
   BlockComment, TripleSlashString, ShebangComment,
-  appSpace, appIndex, sep, QuotedOperator, RangeInteger
+  appSpace, appIndex, sep, QuotedOperator, RangeInteger,
+  BuiltinConstant, BuiltinType, BuiltinFunction
 } from "./macaulay2.grammar.terms"
 import { ALL_OPS, INFIX_ONLY, CONTINUE_WORDS, DEBUG_KW, KEYWORDS } from "./operator-data.js"
+import { CONSTANTS, DATATYPES, FUNCTIONS } from "./builtins.js"
+
+// Runs before the grammar's @specialize, so keywords must be skipped here.
+export function builtinName(word) {
+  if (KEYWORDS.has(word)) return -1
+  if (CONSTANTS.has(word)) return BuiltinConstant
+  if (DATATYPES.has(word)) return BuiltinType
+  if (FUNCTIONS.has(word)) return BuiltinFunction
+  return -1
+}
 
 export const blockCommentTokens = new ExternalTokenizer(input => {
   if (input.next != 45 /* - */ || input.peek(1) != 42 /* * */) return

@@ -1,0 +1,14 @@
+// @M2BANNER@
+// Generated from src/builtins.js.in by `npm run update`.
+
+export const CONSTANTS = new Set([
+  @M2CONSTANTS@
+])
+
+export const DATATYPES = new Set([
+  @M2DATATYPES@
+])
+
+export const FUNCTIONS = new Set([
+  @M2FUNCTIONS@
+])

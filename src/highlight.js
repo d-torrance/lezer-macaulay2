@@ -9,6 +9,9 @@ export const macaulay2Highlight = styleTags({
   BlockComment: t.blockComment,
   ShebangComment: t.lineComment,
   Identifier: t.variableName,
+  BuiltinConstant: t.constant(t.variableName),
+  BuiltinType: t.typeName,
+  BuiltinFunction: t.standard(t.variableName),
   // Operator nodes, named after Macaulay2's own operator groups (see the
   // "operators" documentation node).  Every tag here is a child of t.operator,
   // so a theme that styles only t.operator (one-dark does) colours all of them.

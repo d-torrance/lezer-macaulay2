@@ -53,11 +53,12 @@ if (!dir) {
 //
 // Finding that `end` needs to know what is inside a string or a comment, which
 // is exactly what the parser already knows, so ask it rather than guess with a
-// regex: parse once and take the first Identifier node spelled `end` that
+// regex: parse once and take the first BuiltinConstant node spelled `end` that
 // starts a line.  (`end` is not a keyword -- it is a protected symbol, and
 // Macaulay2/d/interp.dd stops the toplevel loop when a statement's value is that
-// symbol -- so it appears in the tree as an ordinary Identifier.  One inside a
-// string is covered by the String node and never becomes an Identifier at all.)
+// symbol -- so it appears in the tree as a name, which Style bins as a constant.
+// One inside a string is covered by the String node and never becomes a name at
+// all.)
 //
 // Starting a line is the test for "top level" rather than being a direct child
 // of Program, because the scratch text after `end` can pull it into a larger
@@ -68,7 +69,7 @@ function readSource(file) {
   let cut = -1
   parser.parse(src).iterate({ enter: n => {
     if (cut >= 0) return false
-    if (n.type.name === 'Identifier' && (n.from === 0 || src[n.from - 1] === '\n') &&
+    if (n.type.name === 'BuiltinConstant' && (n.from === 0 || src[n.from - 1] === '\n') &&
         src.slice(n.from, n.to) === 'end') cut = n.from
   } })
   return cut < 0 ? src : src.slice(0, cut)
