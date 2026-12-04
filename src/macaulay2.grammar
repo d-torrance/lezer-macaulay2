@@ -24,6 +24,8 @@
   BuiltinConstant, BuiltinType, BuiltinFunction
 }
 
+@detectDelim
+
 // `space` includes newlines: a newline that is *not* a statement boundary (e.g.
 // after a binary operator, where `sep` cannot shift) is skipped as a line
 // continuation, exactly like tree-sitter's whitespace `extras`.
@@ -336,6 +338,9 @@ kw<term> { @specialize[@name={term}]<Identifier, term> }
   LineComment { "--" ![\n]* }
 
   space { $[ \t\r\n]+ }
+
+  // Named so that @detectDelim sees them.
+  "(" ")" "[" "]" "{" "}" "<|" "|>"
 
   // The unicode operators used to need listing here to beat Identifier, which
   // swallowed them; now that Identifier excludes them there is no overlap, and

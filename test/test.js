@@ -1,4 +1,6 @@
 import { describe, it } from "node:test"
+import assert from "node:assert/strict"
+import { NodeProp } from "@lezer/common"
 import { parser } from "../dist/index.js"
 import { fileTests } from "@lezer/generator/test"
 import { readFileSync, readdirSync } from "fs"
@@ -15,3 +17,12 @@ for (const file of readdirSync(casesDir).filter(f => f.endsWith(".txt"))) {
       it(name, () => run(parser))
   })
 }
+
+describe("bracket props", () => {
+  for (const [open, close] of [["(", ")"], ["[", "]"], ["{", "}"], ["<|", "|>"]])
+    it(`${open} ${close}`, () => {
+      const type = name => parser.nodeSet.types.find(t => t.name == name)
+      assert.deepEqual(type(open).prop(NodeProp.closedBy), [close])
+      assert.deepEqual(type(close).prop(NodeProp.openedBy), [open])
+    })
+})

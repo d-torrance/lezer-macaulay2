@@ -60,7 +60,8 @@ configure the parser yourself.
 - Comma sequences, including omitted elements (`map(R,,f)`, `{a, b,}`), and
   `;`/newline statement separation. Bracketed forms use M2's class names:
   `Sequence`, `Array`, `List`, `AngleBarList`. Parentheses stay `ParenExpr`,
-  since `(1)` is just `ZZ` in M2 rather than a one-element `Sequence`.
+  since `(1)` is just `ZZ` in M2 rather than a one-element `Sequence`. Brackets,
+  including `<|`/`|>`, carry `openedBy`/`closedBy` props for bracket matching.
 - `symbol`/`global`/`local`/`threadLocal`/`threadVariable` quoting an
   identifier, an operator (`symbol ==`) or a keyword (`symbol and`).
 
