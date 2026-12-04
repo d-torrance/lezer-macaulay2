@@ -170,10 +170,10 @@ BinaryExpr {
   expr !p52 binOp52ArithmeticOp expr |
   expr !p54 binOp54ArithmeticOp expr |
   expr !p57 binOp57FunctionOp expr |
-  expr !p58 binOp58ArithmeticOp expr |
+  expr !p58 binOp58ArithmeticOp (expr | unaryAt58) |
   expr !p59 binOp59Operator expr |
   expr !p66 binOp66 expr |
-  expr !p70 binOp70 expr
+  expr !p70 binOp70 (expr | unaryAt70)
 }
 
 postfixOp64ArithmeticOp[@name=ArithmeticOp] { "(*)" }
@@ -202,6 +202,8 @@ unaryOp36ArithmeticOp[@name=ArithmeticOp] { "~" }
 unaryOp50ArithmeticOp[@name=ArithmeticOp] { "-" | "+" }
 unaryOp58ArithmeticOp[@name=ArithmeticOp] { "*" }
 unaryOp61AccessOp[@name=AccessOp] { "#" }
+unaryAt70[@name=UnaryExpr] { !p70 unaryOp50ArithmeticOp expr }
+unaryAt58[@name=UnaryExpr] { !p58 unaryOp50ArithmeticOp expr }
 
 UnaryExpr {
   !p18 unaryOp18Operator expr |
