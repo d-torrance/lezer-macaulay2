@@ -42,7 +42,7 @@
   ],
   "scripts": {
     "generate": "node scripts/gen-grammar.js",
-    "update": "M2 --script scripts/generate-builtins.m2",
+    "update": "M2 --script scripts/update.m2",
     "prebuild": "npm run generate",
     "build": "rollup -c rollup.config.js && cp src/index.d.ts src/index.d.cts dist/",
     "test": "node --test test/test.js",
