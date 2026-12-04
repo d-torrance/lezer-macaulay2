@@ -1,0 +1,85 @@
+# Paragraphs
+
+Text
+  First paragraph,
+  continued.
+
+  Second paragraph.
+
+==>
+
+Docstring(Section(Keyword, Prose))
+
+# Inline Macaulay2
+
+Text
+  See @TO "foo"@ and @TT "x"@.
+
+==>
+
+Docstring(Section(Keyword, Prose(InlineCode, InlineCode)))
+
+# Inline Macaulay2 across lines
+
+Text
+  See @TO2(foo,
+    "bar")@.
+
+==>
+
+Docstring(Section(Keyword, Prose(InlineCode)))
+
+# Escaped at sign
+
+Text
+  user\@example.com and @TO symbol \@@
+
+==>
+
+Docstring(Section(Keyword, Prose(Escape, InlineCode)))
+
+# Math
+
+Text
+  $x$, $$y$$, \(z\), and \[w\]
+
+==>
+
+Docstring(Section(Keyword, Prose(Math, Math, Math, Math)))
+
+# Unmatched TeX delimiters are text
+
+Text
+  costs $5, and \([0, \infty\]), and a \
+
+==>
+
+Docstring(Section(Keyword, Prose))
+
+# Math stays on one line
+
+Text
+  $a
+  b$
+
+==>
+
+Docstring(Section(Keyword, Prose))
+
+# Dashes in prose are text
+
+Text
+  a -- b, and a---b
+
+==>
+
+Docstring(Section(Keyword, Prose))
+
+# Unmatched at sign
+
+Text
+  a @ b
+
+==>
+
+Docstring(Section(Keyword, Prose(⚠)))

@@ -1,7 +1,7 @@
 // Parses every package in a Macaulay2 source tree and reports how many files
 // come out without a single error node.  The unit tests in test/ only cover
-// snippets that were written with the grammar in mind; this is the check that
-// catches constructs real Macaulay2 uses and the grammar does not know.
+// snippets that were written with the grammars in mind; this is the check that
+// catches constructs real Macaulay2 uses and the grammars do not know.
 //
 //   node scripts/check-corpus.js [path/to/Macaulay2/packages]
 //   M2_PACKAGES=... npm run check:corpus
@@ -12,6 +12,7 @@ import { execFileSync } from 'child_process'
 import { readdirSync, readFileSync, statSync } from 'fs'
 import { join, dirname } from 'path'
 import { fileURLToPath } from 'url'
+import { NodeProp } from '@lezer/common'
 import { parser } from '../dist/index.js'
 
 // Every package must parse with zero error nodes.  Expressed as "no errors"
@@ -75,6 +76,19 @@ function readSource(file) {
   return cut < 0 ? src : src.slice(0, cut)
 }
 
+// Error positions in a tree and in everything mounted on it, so that docstrings
+// and TEST blocks count too.  iterate only enters mounts that replace their
+// node, not overlays, so those are entered by hand.  An overlay's tree is
+// positioned relative to the start of its first range.
+function errorPositions(tree, base = 0, out = []) {
+  tree.iterate({ enter: n => {
+    if (n.type.isError) out.push(base + n.from)
+    const mounted = n.tree?.prop(NodeProp.mounted)
+    if (mounted?.overlay) errorPositions(mounted.tree, base + n.from + mounted.overlay[0].from, out)
+  } })
+  return out
+}
+
 const files = readdirSync(dir).filter(f => f.endsWith('.m2')).map(f => join(dir, f))
 let clean = 0, errors = 0
 const worst = []
@@ -89,8 +103,7 @@ for (const file of files) {
     worst.push([file, 1, `threw: ${e.message}`])
     continue
   }
-  const positions = []
-  tree.iterate({ enter: n => { if (n.type.isError) positions.push(n.from) } })
+  const positions = errorPositions(tree).sort((a, b) => a - b)
   if (!positions.length) { clean++; continue }
   errors += positions.length
   const line = src.slice(0, positions[0]).split('\n').length

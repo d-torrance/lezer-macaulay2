@@ -1,0 +1,84 @@
+# Named input
+
+Inputs
+  n:ZZ
+
+==>
+
+Docstring(Section(Keyword,
+  Item(ItemName, Separator, Program(BuiltinType))))
+
+# Optional argument
+
+Inputs
+  Limit => ZZ
+
+==>
+
+Docstring(Section(Keyword,
+  Item(ItemName, Separator, Program(BuiltinType))))
+
+# Abbreviation and description
+
+Inputs
+  n:ZZ -- a number
+    more about @TO n@
+  m : QQ
+
+==>
+
+Docstring(Section(Keyword,
+  Item(ItemName, Separator, Program(BuiltinType), Abbreviation,
+    Prose(InlineCode)),
+  Item(ItemName, Separator, Program(BuiltinType))))
+
+# Anonymous output with a description
+
+Outputs
+  :ZZ
+    the result
+
+==>
+
+Docstring(Section(Keyword,
+  Item(Separator, Program(BuiltinType), Prose)))
+
+# Bare name, then the description
+
+Inputs
+  n:
+    a number
+
+==>
+
+Docstring(Section(Keyword,
+  Item(ItemName, Separator, Prose)))
+
+# A string type
+
+Inputs
+  L:"a list of things"
+
+==>
+
+Docstring(Section(Keyword,
+  Item(ItemName, Separator, Program(String))))
+
+# Abbreviation with no type
+
+Inputs
+  n: -- small
+
+==>
+
+Docstring(Section(Keyword,
+  Item(ItemName, Separator, Abbreviation)))
+
+# A head needs a separator
+
+Inputs
+  n ZZ
+
+==>
+
+Docstring(Section(Keyword, Item(⚠, Prose)))

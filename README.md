@@ -34,7 +34,8 @@ export const macaulay2 = new LanguageSupport(
 ```
 
 `macaulay2Highlight` (the `styleTags` props) is also exported if you want to
-configure the parser yourself.
+configure the parser yourself, and `simpleDocParser` and `simpleDocHighlight`
+are their SimpleDoc counterparts, for parsing a docstring on its own.
 
 ## What it parses
 
@@ -44,6 +45,10 @@ constructs (`if`, `for`, `while`, `try`, `new`, `return`, …), lists, sequences
 and `symbol` quoting. The
 [Macaulay2 language grammar](https://github.com/Macaulay2/M2/wiki/Macaulay2-language-grammar)
 on the Macaulay2 wiki describes the syntax in full.
+Two kinds of string are parsed as code: the body of `TEST ///…///` as
+Macaulay2, and docstrings (`doc ///…///`) as
+[SimpleDoc](https://github.com/Macaulay2/M2/wiki/SimpleDoc-language-grammar),
+along with the Macaulay2 inside them.
 
 Builtin names and operators get their own highlighting tags, so themes can
 color them.
