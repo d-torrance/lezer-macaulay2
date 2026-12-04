@@ -223,6 +223,14 @@ symbol SPACE
 
 Program(QuoteExpr(symbol, QuotedOperator))
 
+# Quote the statement separator
+
+symbol ;
+
+==>
+
+Program(QuoteExpr(symbol, QuotedOperator))
+
 # Quoted operator method key
 
 (symbol ==, A, B)

@@ -92,6 +92,8 @@ function matchOperator(input, k) {
 // being read as `symbol ==`.
 export const quotedOpTokens = new ExternalTokenizer((input, stack) => {
   if (!stack.canShift(QuotedOperator)) return
+  // `symbol ;`.  Not in ALL_OPS, which would make a newline before `;` continue.
+  if (input.next == SEMI) return input.acceptToken(QuotedOperator, 1)
   const op = matchOperator(input, 0)
   if (op) return input.acceptToken(QuotedOperator, op.length)
   // Word-shaped operators and the other keywords are quotable too (`symbol and`,
