@@ -18,6 +18,69 @@ Program(
     AssignmentOp,
     BinaryExpr(Definition, FunctionOp, BinaryExpr(Identifier, ArithmeticOp, Integer))))
 
+# Parenthesized parameters
+
+(x, y) -> x
+
+==>
+
+Program(
+  BinaryExpr(
+    ParenExpr("(", Sequence(Definition, ",", Definition), ")"),
+    FunctionOp,
+    Identifier))
+
+# A single parenthesized parameter
+
+(x) -> x
+
+==>
+
+Program(BinaryExpr(ParenExpr("(", Definition, ")"), FunctionOp, Identifier))
+
+# Parallel assignment
+
+(a, b) = (1, 2)
+
+==>
+
+Program(
+  BinaryExpr(
+    ParenExpr("(", Sequence(Definition, ",", Definition), ")"),
+    AssignmentOp,
+    ParenExpr("(", Sequence(Integer, ",", Integer), ")")))
+
+# Parentheses without an arrow define nothing
+
+(x, y)
+(x)
+
+==>
+
+Program(
+  ParenExpr("(", Sequence(Identifier, ",", Identifier), ")"),
+  ParenExpr("(", Identifier, ")"))
+
+# Parameters as an argument
+
+apply(L, (a, b) -> a)
+
+==>
+
+Program(
+  Application(
+    BuiltinFunction,
+    ParenExpr(
+      "(",
+      Sequence(
+        Identifier,
+        ",",
+        BinaryExpr(
+          ParenExpr("(", Sequence(Definition, ",", Definition), ")"),
+          FunctionOp,
+          Identifier)),
+      ")")))
+
 # Definitions in clause bodies
 
 if p then x = 1 else x = 2
