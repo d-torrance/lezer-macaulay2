@@ -13,7 +13,9 @@ import { readdirSync, readFileSync, statSync } from 'fs'
 import { join, dirname } from 'path'
 import { fileURLToPath } from 'url'
 import { NodeProp } from '@lezer/common'
-import { parser } from '../dist/index.js'
+import { parser as plainParser, configureNesting } from '../dist/index.js'
+
+const parser = plainParser.configure({ wrap: configureNesting() })
 
 // Every package must parse with zero error nodes.  Expressed as "no errors"
 // rather than a file count so the check is meaningful against any corpus: an

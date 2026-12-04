@@ -22,20 +22,27 @@ console.log(tree.toString())
 ```
 
 The exported `parser` is configured with highlighting tags. To use it in a
-CodeMirror 6 language:
+CodeMirror 6 language, and to also parse docstrings and `TEST` blocks, configure
+it with the parse wrapper that `configureNesting()` returns:
 
 ```js
 import { LRLanguage, LanguageSupport } from "@codemirror/language"
-import { parser } from "lezer-macaulay2"
+import { parser, configureNesting } from "lezer-macaulay2"
 
 export const macaulay2 = new LanguageSupport(
-  LRLanguage.define({ parser })
+  LRLanguage.define({ parser: parser.configure({ wrap: configureNesting() }) })
 )
 ```
 
 `macaulay2Highlight` (the `styleTags` props) is also exported if you want to
 configure the parser yourself, and `simpleDocParser` and `simpleDocHighlight`
 are their SimpleDoc counterparts, for parsing a docstring on its own.
+
+A CodeMirror language that adds its own props, such as indentation or folding
+rules, should pass its parsers to
+`configureNesting({ macaulay2: …, simpleDoc: … })`. The `macaulay2` option is
+the Macaulay2 parser, and `simpleDoc` is the SimpleDoc parser. Without them,
+the nested code won't get those props.
 
 ## What it parses
 
