@@ -7,7 +7,7 @@ import { readFileSync, readdirSync } from "fs"
 import { join, dirname } from "path"
 import { fileURLToPath } from "url"
 
-const casesDir = join(dirname(fileURLToPath(import.meta.url)), "cases")
+const casesDir = join(dirname(fileURLToPath(import.meta.url)), "macaulay2")
 
 for (const file of readdirSync(casesDir).filter(f => f.endsWith(".txt"))) {
   describe(file.replace(/\.txt$/, ""), () => {

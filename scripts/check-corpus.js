@@ -1,7 +1,7 @@
 // Parses every package in a Macaulay2 source tree and reports how many files
-// come out without a single error node.  The unit corpus in test/cases only
-// covers snippets that were written with the grammar in mind; this is the check
-// that catches constructs real Macaulay2 uses and the grammar does not know.
+// come out without a single error node.  The unit tests in test/ only cover
+// snippets that were written with the grammar in mind; this is the check that
+// catches constructs real Macaulay2 uses and the grammar does not know.
 //
 //   node scripts/check-corpus.js [path/to/Macaulay2/packages]
 //   M2_PACKAGES=... npm run check:corpus

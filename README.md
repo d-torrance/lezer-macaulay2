@@ -60,7 +60,7 @@ The usual workflow is then:
 ```sh
 npm run update         # refresh the builtins and operator table (needs M2)
 npm run build          # generate the grammar and bundle to dist/
-npm test               # run the tests in test/cases/*.txt
+npm test               # run the tests in test/
 npm run check:corpus   # parse every package in a Macaulay2 checkout
 npm run check:mem      # check that the grammar builds under a memory cap
 ```
