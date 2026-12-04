@@ -46,8 +46,8 @@ export const tripleSlashTokens = new ExternalTokenizer(input => {
 
 export const shebangTokens = new ExternalTokenizer(input => {
   if (input.next != 35 /* # */ || input.peek(1) != 33 /* ! */) return
-  // Only emit at start of file or after a newline
-  if (input.pos > 0 && input.peek(-1) != 10 /* \n */) return
+  // Only at the very start of the file, as in M2.
+  if (input.pos > 0) return
   while (input.next >= 0 && input.next != 10) input.advance()
   input.acceptToken(ShebangComment)
 })

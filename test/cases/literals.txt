@@ -126,6 +126,15 @@ Program(LineComment, Integer)
 
 Program(BlockComment, Integer)
 
+# Shebang on the first line
+
+#!/usr/bin/env M2
+x
+
+==>
+
+Program(ShebangComment, Identifier)
+
 # Triple-slash string
 
 ///hello world///
