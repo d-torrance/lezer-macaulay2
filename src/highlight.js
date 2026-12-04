@@ -9,6 +9,8 @@ export const macaulay2Highlight = styleTags({
   BlockComment: t.blockComment,
   ShebangComment: t.lineComment,
   Identifier: t.variableName,
+  Boolean: t.bool,
+  Nothing: t.null,
   BuiltinConstant: t.constant(t.variableName),
   BuiltinType: t.typeName,
   BuiltinFunction: t.standard(t.variableName),

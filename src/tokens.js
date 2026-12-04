@@ -2,7 +2,7 @@ import { ExternalTokenizer } from "@lezer/lr"
 import {
   BlockComment, TripleSlashString, ShebangComment,
   appSpace, appIndex, sep, QuotedOperator, RangeInteger,
-  BuiltinConstant, BuiltinType, BuiltinFunction
+  Boolean, Nothing, BuiltinConstant, BuiltinType, BuiltinFunction
 } from "./macaulay2.grammar.terms"
 import { ALL_OPS, INFIX_ONLY, CONTINUE_WORDS, DEBUG_KW, KEYWORDS } from "./operator-data.js"
 import { CONSTANTS, DATATYPES, FUNCTIONS } from "./builtins.js"
@@ -10,6 +10,9 @@ import { CONSTANTS, DATATYPES, FUNCTIONS } from "./builtins.js"
 // Runs before the grammar's @specialize, so keywords must be skipped here.
 export function builtinName(word) {
   if (KEYWORDS.has(word)) return -1
+  // The only values of class Boolean and Nothing, tagged as literals.
+  if (word == "true" || word == "false") return Boolean
+  if (word == "null") return Nothing
   if (CONSTANTS.has(word)) return BuiltinConstant
   if (DATATYPES.has(word)) return BuiltinType
   if (FUNCTIONS.has(word)) return BuiltinFunction
