@@ -210,6 +210,35 @@ return f x
 
 Program(DebugExpr(return, Application(Identifier, Identifier)))
 
+# A block comment does not end a debug keyword's operand
+
+return -* comment
+continues *- i
+
+==>
+
+Program(DebugExpr(return, BlockComment, Identifier))
+
+# A block comment before a debug keyword's operand that extends right
+
+f return -* comment *- i + j
+
+==>
+
+Program(
+  Application(
+    Identifier,
+    DebugExpr(return, BlockComment, BinaryExpr(Identifier, ArithmeticOp, Identifier))))
+
+# A line comment leaves the newline after a debug keyword significant
+
+return -- comment
+i
+
+==>
+
+Program(DebugExpr(return), LineComment, Identifier)
+
 # Bare return in a sequence
 
 (return; x)
