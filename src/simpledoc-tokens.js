@@ -2,7 +2,7 @@ import { ExternalTokenizer, ContextTracker } from "@lezer/lr"
 import {
   dedent, CommentLine,
   sectionsKeyword, codeKeyword, verbatimKeyword, proseKeyword, itemsKeyword, menuKeyword,
-  itemStart, entryStart, linkMarker, textMarker, codeLine, verbatimLine,
+  proseTree, itemStart, entryStart, linkMarker, textMarker, codeLine, verbatimLine,
   ItemName, Separator, ItemType, Abbreviation, Key
 } from "./simpledoc.grammar.terms"
 
@@ -133,6 +133,8 @@ export const lineStart = new ExternalTokenizer((input, stack) => {
   const keyword = KEYWORDS[line]
   if (keyword != null && stack.canShift(keyword)) {
     input.acceptToken(keyword, line.length)
+  } else if (line == "Tree" && stack.canShift(proseTree)) {
+    input.acceptToken(proseTree, line.length)
   } else if (stack.canShift(itemStart)) {
     input.acceptToken(itemStart)
   } else if (stack.canShift(entryStart)) {

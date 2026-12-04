@@ -21,6 +21,7 @@
   proseKeyword[@name=Keyword],
   itemsKeyword[@name=Keyword],
   menuKeyword[@name=Keyword],
+  proseTree[@name=Keyword],
   itemStart,
   entryStart,
   linkMarker[@name=Marker],
@@ -43,7 +44,7 @@ Section {
   sectionsKeyword Section* dedent |
   codeKeyword Code? dedent |
   verbatimKeyword Verbatim? dedent |
-  proseKeyword Prose? dedent |
+  proseKeyword (Prose | proseTree Entry*)? dedent |
   itemsKeyword Item* dedent |
   menuKeyword Entry* dedent
 }
