@@ -48,7 +48,7 @@
 // matching M2 where `a, b` builds a Sequence.
 stmt { Sequence | expr }
 
-name { Identifier | BuiltinConstant | BuiltinType | BuiltinFunction }
+name { Identifier | mathSymbol | BuiltinConstant | BuiltinType | BuiltinFunction }
 
 expr {
   name |
@@ -159,10 +159,7 @@ kw<term> { @specialize[@name={term}]<Identifier, term> }
 
 @tokens {
   // $ added to continuation class per M2 identifier spec.  The character ranges
-  // are generated: M2 identifiers accept any non-ASCII character EXCEPT the ones
-  // that spell a unicode operator (`·`, `⊠`, `⧢`), which would otherwise be
-  // swallowed as identifier characters and make `a·b` a single name rather than
-  // `a · b`.  See scripts/gen-grammar.js.
+  // are generated; see MATH_RANGES in scripts/gen-grammar.js.
   // @inject:identifier
 
   Integer {

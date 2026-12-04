@@ -486,13 +486,21 @@ a·=b
 
 Program(BinaryExpr(Identifier, AugmentedAssignmentOp, Identifier))
 
-# Non-operator unicode stays part of the identifier
+# A math-operator character is a token of its own
 
 a⋃b
 
 ==>
 
-Program(Identifier)
+Program(Application(Identifier, Application(Identifier, Identifier)))
+
+# A Latin-1 symbol ends an identifier
+
+x²y
+
+==>
+
+Program(Application(Identifier, Application(Identifier, Identifier)))
 
 # Identifier outside the Basic Multilingual Plane
 

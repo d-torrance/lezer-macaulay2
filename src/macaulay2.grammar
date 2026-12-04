@@ -86,7 +86,7 @@
 // matching M2 where `a, b` builds a Sequence.
 stmt { Sequence | expr }
 
-name { Identifier | BuiltinConstant | BuiltinType | BuiltinFunction }
+name { Identifier | mathSymbol | BuiltinConstant | BuiltinType | BuiltinFunction }
 
 expr {
   name |
@@ -303,11 +303,10 @@ kw<term> { @specialize[@name={term}]<Identifier, term> }
 
 @tokens {
   // $ added to continuation class per M2 identifier spec.  The character ranges
-  // are generated: M2 identifiers accept any non-ASCII character EXCEPT the ones
-  // that spell a unicode operator (`·`, `⊠`, `⧢`), which would otherwise be
-  // swallowed as identifier characters and make `a·b` a single name rather than
-  // `a · b`.  See scripts/gen-grammar.js.
-  Identifier { $[a-zA-Z\u{80}-\u{b6}\u{b8}-\u{229f}\u{22a1}-\u{29e1}\u{29e3}-\u{10ffff}] ($[a-zA-Z0-9'$\u{80}-\u{b6}\u{b8}-\u{229f}\u{22a1}-\u{29e1}\u{29e3}-\u{10ffff}])* }
+  // are generated; see MATH_RANGES in scripts/gen-grammar.js.
+  Identifier { $[a-zA-Z\u{80}-\u{9f}\u{c0}-\u{d6}\u{d8}-\u{f6}\u{f8}-\u{217f}\u{2400}-\u{27bf}\u{2800}-\u{28ff}\u{2c00}-\u{10ffff}] ($[a-zA-Z0-9'$\u{80}-\u{9f}\u{c0}-\u{d6}\u{d8}-\u{f6}\u{f8}-\u{217f}\u{2400}-\u{27bf}\u{2800}-\u{28ff}\u{2c00}-\u{10ffff}])* }
+
+  mathSymbol[@name=Identifier] { $[\u{a0}-\u{b6}\u{b8}-\u{bf}\u{d7}-\u{d7}\u{f7}-\u{f7}\u{2180}-\u{229f}\u{22a1}-\u{23ff}\u{27c0}-\u{27ff}\u{2900}-\u{29e1}\u{29e3}-\u{2bff}] }
 
   Integer {
     $[0-9]+ |
