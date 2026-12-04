@@ -37,7 +37,7 @@ export const macaulay2Highlight = styleTags({
   "[ ]": t.squareBracket,
   "{ }": t.brace,
   "<| |>": t.angleBracket,
-  ",": t.separator,
+  ", ;": t.separator,
 })
 
 export const simpleDocHighlight = styleTags({

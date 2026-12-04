@@ -241,7 +241,7 @@ export const spaceTokens = new ExternalTokenizer((input, stack) => {
     if (!stack.canShift(sep)) return
     let m = n
     for (let d = input.peek(m);
-         d == NL || d == CR || d == SEMI || d == SP || d == TAB;
+         d == NL || d == CR || d == SP || d == TAB;
          d = input.peek(m)) m++
     // A newline before `else`, `and`, `|`, `=>`, ... is a line continuation, not
     // a statement boundary.  Leave it to @skip so the expression keeps going.
