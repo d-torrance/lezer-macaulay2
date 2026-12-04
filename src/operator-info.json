@@ -251,6 +251,13 @@
       "symbols": [
         ":"
       ]
+    },
+    {
+      "associativity": "right",
+      "precedence": 61,
+      "symbols": [
+        "SPACE"
+      ]
     }
   ],
   "postfix": [

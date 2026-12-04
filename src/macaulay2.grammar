@@ -172,6 +172,7 @@ BinaryExpr {
   expr !p57 binOp57FunctionOp expr |
   expr !p58 binOp58ArithmeticOp (expr | unaryAt58) |
   expr !p59 binOp59Operator expr |
+  expr !p61 kw<"SPACE"> expr |
   expr !p66 binOp66 expr |
   expr !p70 binOp70 (expr | unaryAt70)
 }

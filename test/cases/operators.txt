@@ -429,6 +429,23 @@ a : b
 
 Program(BinaryExpr(Identifier, ArithmeticOp, Identifier))
 
+# Adjacency by name
+
+f SPACE g x
+
+==>
+
+Program(BinaryExpr(Identifier, SPACE, Application(Identifier, Identifier)))
+
+# Adjacency method installation
+
+X SPACE Y := f
+
+==>
+
+Program(
+  BinaryExpr(BinaryExpr(Identifier, SPACE, Identifier), AssignmentOp, Identifier))
+
 # Return
 
 return a

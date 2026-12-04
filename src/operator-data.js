@@ -206,6 +206,7 @@ export const INFIX_ONLY = new Set([
 
 // Word tokens that continue a construct rather than starting a new statement.
 export const CONTINUE_WORDS = new Set([
+  "SPACE",
   "and",
   "do",
   "else",
@@ -246,6 +247,7 @@ export const DEBUG_KW = new Set([
 // symbol if, even symbol symbol), and because a specialized word is never an
 // Identifier, the quoted-name scanner has to accept them itself.
 export const KEYWORDS = new Set([
+  "SPACE",
   "TEST",
   "and",
   "break",
