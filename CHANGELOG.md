@@ -1,3 +1,9 @@
+## 0.3.1 (2026-12-04)
+
+### Bug fixes
+
+An empty `doc` or `TEST` docstring, such as `doc ///` at the end of input or `TEST //////`, no longer makes the parser throw when nesting is configured. It stays a plain `TripleSlashString`.
+
 ## 0.3.0 (2026-12-04)
 
 ### Breaking changes
