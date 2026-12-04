@@ -274,7 +274,8 @@ useP(ADJ_IDX, 'right')
 // win).  M2's larger precedence numbers bind tighter, so emit numeric levels
 // DESCENDING.  `trailer` sits above everything so optional trailing clauses
 // (`else`, ...) shift greedily; `pctl` sits below everything so control
-// constructs are the loosest, right-extending operands.
+// constructs are the loosest, right-extending operands; `loopElse` is lower
+// still (see loopExpr in the template).
 function genPrecedenceBlock() {
   const lines = [...precAssoc.keys()]
     .sort((a, b) => b - a)
@@ -285,7 +286,7 @@ function genPrecedenceBlock() {
       if (assoc === 'right') return `  ${nm} @right`
       return `  ${nm}`
     })
-  return `@precedence {\n  trailer @right,\n${lines.join(',\n')},\n  pctl @right\n}`
+  return `@precedence {\n  trailer @right,\n${lines.join(',\n')},\n  pctl @right,\n  loopElse\n}`
 }
 
 const generated = template

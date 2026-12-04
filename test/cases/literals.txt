@@ -353,6 +353,14 @@ symbol and
 
 Program(QuoteExpr(symbol, QuotedOperator))
 
+# Quote a loop keyword
+
+symbol for
+
+==>
+
+Program(QuoteExpr(symbol, QuotedOperator))
+
 # Quote the not operator
 
 symbol not
