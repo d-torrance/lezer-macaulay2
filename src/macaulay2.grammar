@@ -68,7 +68,8 @@
   p19 @right,
   p18 @left,
   p13 @right,
-  pctl @right
+  pctl @right,
+  loopElse
 }
 
 // Control constructs are ordinary `expr` alternatives — a single shared
@@ -250,7 +251,7 @@ Array        { "[" listBody? "]" }
 List         { "{" listBody? "}" }
 AngleBarList { "<|" listBody? "|>" }
 
-// Every control construct takes the SAME repeated clause list.  Spelling each
+// Every control construct takes (nearly) the same clause list.  Spelling each
 // one out with its own chain of optional `!trailer` clauses -- `if` with an
 // optional else, `for` with optional from/to/when plus a loop body, and so on --
 // is what made this grammar cost 3.4 GB to build, roughly eight times python or
@@ -268,17 +269,29 @@ AngleBarList { "<|" listBody? "|>" }
 // A Lezer grammar drives highlighting and structural editing, not validation --
 // M2 itself rejects these -- and being permissive here costs nothing while typing:
 // the strict and permissive grammars flag exactly the same partial inputs.
-ctlClauses { (!trailer ctlClause)* }
-ctlClause {
-  ThenClause | ElseClause | FromClause | ToClause | InClause |
-  OfClause | WhenClause | ListClause | DoClause | ExceptClause
+//
+// The exception is `else`: loops and `new` take it only at the lowest
+// precedence, `loopElse`, so the `new` in `if p then new T from d else e` leaves
+// it to the `if`.  Dropping `else` from their clauses outright is much costlier
+// to build: it splits every state in a loop body by whether `else` may follow.
+condClauses { (!trailer condClause)* }
+condClause { ElseClause | loopClause }
+loopClause {
+  ThenClause | ExceptClause |
+  FromClause | ToClause | InClause | OfClause | WhenClause | ListClause | DoClause
 }
 
-IfExpr    { !pctl kw<"if">    expr       ctlClauses }
-WhileExpr { !pctl kw<"while"> expr       ctlClauses }
-ForExpr   { !pctl kw<"for">   name       ctlClauses }
-TryExpr   { !pctl kw<"try">   expr       ctlClauses }
-NewExpr   { !pctl kw<"new">   expr       ctlClauses }
+IfExpr    { !pctl kw<"if">    expr       condClauses }
+TryExpr   { !pctl kw<"try">   expr       condClauses }
+WhileExpr { loopExpr<kw<"while">, expr> }
+ForExpr   { loopExpr<kw<"for">,   name> }
+NewExpr   { loopExpr<kw<"new">,   expr> }
+
+// Inline, so the reduction competing with `!loopElse` is the construct's own
+// (at `pctl`).
+loopExpr<keyword, head> {
+  !pctl keyword head (!trailer loopClause | !loopElse ElseClause)*
+}
 
 ThenClause   { kw<"then"> expr }
 ElseClause   { kw<"else"> expr }

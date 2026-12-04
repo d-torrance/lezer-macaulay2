@@ -37,6 +37,67 @@ Program(
         ThenClause(then, Identifier),
         ElseClause(else, Identifier)))))
 
+# An enclosing else bounds an applied loop
+
+if p then sum for i list x else y
+
+==>
+
+Program(
+  IfExpr(
+    if,
+    Identifier,
+    ThenClause(
+      then,
+      Application(BuiltinFunction, ForExpr(for, Identifier, ListClause(list, Identifier)))),
+    ElseClause(else, Identifier)))
+
+# An enclosing else bounds a while loop
+
+if a then while p do x else y
+
+==>
+
+Program(
+  IfExpr(
+    if,
+    Identifier,
+    ThenClause(then, WhileExpr(while, Identifier, DoClause(do, Identifier))),
+    ElseClause(else, Identifier)))
+
+# An enclosing else bounds new
+
+if p then new T from d else e
+
+==>
+
+Program(
+  IfExpr(
+    if,
+    Identifier,
+    ThenClause(then, NewExpr(new, Identifier, FromClause(from, Identifier))),
+    ElseClause(else, Identifier)))
+
+# An else inside a loop body stays with its if
+
+sum for i list if p then x else continue
+
+==>
+
+Program(
+  Application(
+    BuiltinFunction,
+    ForExpr(
+      for,
+      Identifier,
+      ListClause(
+        list,
+        IfExpr(
+          if,
+          Identifier,
+          ThenClause(then, Identifier),
+          ElseClause(else, DebugExpr(continue)))))))
+
 # Control construct as a binary right operand (no parens needed)
 
 1 + if p then a else b
