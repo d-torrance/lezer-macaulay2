@@ -218,26 +218,38 @@ function genUnaryExpr() {
 }
 
 // --- Identifier character classes ---
-// M2 identifiers may contain any non-ASCII character, but a character that
-// STARTS a unicode operator must be excluded or the lexer swallows it: with
-// `\u{b7}` in the continuation class, `a·b` is one identifier instead of the
-// binary `·` that M2 parses (verified against M2 1.26).  Build the complement of
-// the unicode operator starts over [0x80, 0x10FFFF] so the exclusion follows
-// operator-info.json rather than being hard-coded.
-function genIdentifier() {
-  const starts = [...new Set(opInfo.binary.flatMap(g => g.symbols)
-    .concat(opInfo.postfix.flatMap(g => g.symbols))
-    .concat(opInfo.unary.flatMap(g => g.symbols))
-    .map(s => s.codePointAt(0))
-    .filter(c => c >= 0x80))].sort((a, b) => a - b)
+// Any non-ASCII character may appear in an identifier except M2's "math
+// operator" characters (isMathOperator in d/ctype.d), each of which is a token
+// of its own: an operator, or else a one-character identifier (`mathSymbol`).
+const MATH_RANGES = [
+  [0xa0, 0xbf], [0xd7, 0xd7], [0xf7, 0xf7],
+  [0x2180, 0x23ff], [0x27c0, 0x27ff], [0x2900, 0x2bff],
+]
 
-  const esc = c => `\\u{${c.toString(16)}}`
-  let ranges = '', from = 0x80
-  for (const c of [...starts, 0x110000]) {
-    if (c > from) ranges += `${esc(from)}-${esc(c - 1)}`
-    from = c + 1
+const esc = c => `\\u{${c.toString(16)}}`
+
+// [lo, hi] minus the ranges in `holes`, as a Lezer character-set body.
+function complement(lo, hi, holes) {
+  let ranges = '', from = lo
+  const inside = holes.filter(([a, b]) => a <= hi && b >= lo)
+  for (const [a, b] of [...inside, [hi + 1, hi + 1]].sort((x, y) => x[0] - y[0])) {
+    if (a > from) ranges += `${esc(from)}-${esc(a - 1)}`
+    from = Math.max(from, b + 1)
   }
-  return `Identifier { $[a-zA-Z${ranges}] ($[a-zA-Z0-9'$${ranges}])* }`
+  return ranges
+}
+
+function genIdentifier() {
+  const letters = complement(0x80, 0x10ffff, MATH_RANGES)
+  const operatorChars = [...new Set([...opInfo.binary, ...opInfo.postfix, ...opInfo.unary]
+    .flatMap(g => g.symbols)
+    .filter(s => [...s].length == 1 && s.codePointAt(0) >= 0x80)
+    .map(s => s.codePointAt(0)))]
+  const math = MATH_RANGES.map(([a, b]) => complement(a, b, operatorChars.map(c => [c, c])))
+  return [
+    `Identifier { $[a-zA-Z${letters}] ($[a-zA-Z0-9'$${letters}])* }`,
+    `mathSymbol[@name=Identifier] { $[${math.join('')}] }`,
+  ].join('\n\n  ')
 }
 
 // Generate sections first so precAssoc is fully populated.
