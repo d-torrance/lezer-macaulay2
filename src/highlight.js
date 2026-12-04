@@ -31,6 +31,6 @@ export const macaulay2Highlight = styleTags({
   "try catch throw trap except shield": t.controlKeyword,
   "global local symbol threadVariable threadLocal": t.modifier,
   "time timing elapsedTime elapsedTiming profile TEST breakpoint step finish": t.keyword,
-  "and or xor not": t.operatorKeyword,
+  "and or xor not SPACE": t.operatorKeyword,
   "new of": t.keyword,
 })

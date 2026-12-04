@@ -207,6 +207,14 @@ local ==
 
 Program(QuoteExpr(local, QuotedOperator))
 
+# Quote the adjacency operator
+
+symbol SPACE
+
+==>
+
+Program(QuoteExpr(symbol, QuotedOperator))
+
 # Quoted operator method key
 
 (symbol ==, A, B)
