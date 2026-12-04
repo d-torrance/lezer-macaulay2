@@ -1,13 +1,18 @@
 import { describe, it } from "node:test"
 import assert from "node:assert/strict"
 import { NodeProp } from "@lezer/common"
-import { parser, simpleDocParser } from "../dist/index.js"
+import {
+  parser as plainParser, simpleDocParser as plainSimpleDocParser, configureNesting
+} from "../dist/index.js"
 import { fileTests } from "@lezer/generator/test"
 import { readFileSync, readdirSync } from "fs"
 import { join, dirname } from "path"
 import { fileURLToPath } from "url"
 
 const testDir = dirname(fileURLToPath(import.meta.url))
+
+const parser = plainParser.configure({ wrap: configureNesting() })
+const simpleDocParser = plainSimpleDocParser.configure({ wrap: configureNesting() })
 
 function caseFiles(dir, parser) {
   for (const file of readdirSync(join(testDir, dir)).filter(f => f.endsWith(".txt"))) {
@@ -82,4 +87,25 @@ describe("mounted languages", () => {
   it("an unterminated docstring still mounts", () => {
     assert.equal(innermost("doc ///\nKey\n  foo", "Key").name, "Keyword")
   })
+
+  it("the exported parser leaves them as strings", () => {
+    const src = "TEST ///\nassert(1 == 1)\n///\n"
+    assert.equal(plainParser.parse(src).resolveInner(src.indexOf("assert") + 1, 1).name,
+      "TripleSlashString")
+  })
+})
+
+// A CodeMirror language adds props to its own copy of the parser; they must
+// reach the code that copy nests.
+describe("configureNesting", () => {
+  const prop = new NodeProp()
+  const marked = plainParser.configure({ props: [prop.add({ ParenExpr: true })] })
+  const simpleDoc = plainSimpleDocParser.configure({ wrap: configureNesting({ macaulay2: marked }) })
+  const own = marked.configure({ wrap: configureNesting({ macaulay2: marked, simpleDoc }) })
+  const parenHasProp = src =>
+    own.parse(src).resolveInner(src.indexOf("(x)") + 1, 1).parent.type.prop(prop) === true
+
+  it("reaches TEST blocks", () => assert(parenHasProp("TEST ///\n(x)\n///")))
+  it("reaches docstring code", () => assert(parenHasProp("doc ///\nKey\n  (x)\n///")))
+  it("reaches @...@", () => assert(parenHasProp("doc ///\nText\n  @TO (x)@\n///")))
 })

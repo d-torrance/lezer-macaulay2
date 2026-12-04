@@ -15,7 +15,7 @@ function stringContents(node, input) {
 
 // `doc ///...///` holds a SimpleDoc docstring and `TEST ///...///` holds
 // Macaulay2 code; any other `///` string is just a string.
-function nestInMacaulay2(node, input) {
+function nestInMacaulay2(node, input, macaulay2, simpleDoc) {
   if (node.name != "TripleSlashString") return null
   const prev = node.node.prevSibling
   if (!prev) return null
@@ -23,7 +23,7 @@ function nestInMacaulay2(node, input) {
     DOC_FUNCTIONS.has(input.read(prev.from, prev.to))
   if (!isDoc && prev.name != "TEST") return null
   return {
-    parser: isDoc ? simpleDocParser : parser,
+    parser: isDoc ? simpleDoc : macaulay2,
     overlay: stringContents(node, input),
     bracketed: true
   }
@@ -45,26 +45,30 @@ function inlineCodeContents(node, input) {
 
 // The parts of a docstring that SimpleDoc evaluates, or that installPackage
 // runs, are Macaulay2.
-function nestInSimpleDoc(node, input) {
+function nestInSimpleDoc(node, input, macaulay2) {
   switch (node.name) {
     case "Code": case "ItemType": case "Key":
-      return { parser }
+      return { parser: macaulay2 }
     case "InlineCode": {
       const overlay = inlineCodeContents(node, input)
-      return overlay.length ? { parser, overlay, bracketed: true } : null
+      return overlay.length ? { parser: macaulay2, overlay, bracketed: true } : null
     }
   }
   return null
 }
 
-export const parser = rawParser.configure({
-  props: [macaulay2Highlight],
-  wrap: parseMixed(nestInMacaulay2)
+export const parser = rawParser.configure({ props: [macaulay2Highlight] })
+
+export const simpleDocParser = rawSimpleDocParser.configure({ props: [simpleDocHighlight] })
+
+// The default docstring parser, which parses the Macaulay2 in a docstring.
+const nestedSimpleDocParser = simpleDocParser.configure({
+  wrap: parseMixed((node, input) => nestInSimpleDoc(node, input, parser))
 })
 
-export const simpleDocParser = rawSimpleDocParser.configure({
-  props: [simpleDocHighlight],
-  wrap: parseMixed(nestInSimpleDoc)
-})
+export function configureNesting({ macaulay2 = parser, simpleDoc = nestedSimpleDocParser } = {}) {
+  return parseMixed((node, input) =>
+    nestInMacaulay2(node, input, macaulay2, simpleDoc) ?? nestInSimpleDoc(node, input, macaulay2))
+}
 
 export { macaulay2Highlight, simpleDocHighlight }
