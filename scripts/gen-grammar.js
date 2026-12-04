@@ -35,6 +35,13 @@ const ADJ_IDX = 56                    // golys-specific, matches tree-sitter
 // `,` (sequence) is not a binary operator here: it builds a Sequence node instead.
 const COMMA_PREC = 10
 
+// M2 parses a prefix operand at max(context, ubp) (d/parser.d), so `x^-a*b` is
+// `(x^(-a))*b`.  An LR state can't see the outer `^`, so these rows' right
+// operands get an extra signed form that reduces at the row's own level.  Only
+// `-`/`+`: other prefix operators hardly occur there, and each costs build memory.
+const TIGHT_ROWS = [70, 58]
+const tightName = p => `unaryAt${p}`
+
 // --- Operator node buckets ---
 // Operators are grouped into named nodes so `styleTags` can reach them: without
 // a node there is nothing to tag, and a theme such as one-dark -- which colours
@@ -138,8 +145,10 @@ function genBinaryExpr() {
   // keeps the LR table from exploding.
   for (const g of groups) {
     const p = useP(g.precedence, g.associativity)
+    const rhs = TIGHT_ROWS.includes(g.precedence)
+      ? `(expr | ${tightName(g.precedence)})` : 'expr'
     const op = rowOperator('binOp', g.precedence, longestFirst(g.symbols), rules)
-    alts.push(`  expr !${p} ${op} expr`)
+    alts.push(`  expr !${p} ${op} ${rhs}`)
   }
   return [...rules, '', `BinaryExpr {\n${alts.join(' |\n')}\n}`].join('\n')
 }
@@ -189,15 +198,21 @@ function genUnaryExpr() {
     .filter(g => g.precedence !== COMMA_PREC)
     .sort((a, b) => a.precedence - b.precedence)
 
+  let signRef
   for (const g of prefixGroups) {
     const syms = longestFirst(g.binary
       ? g.symbols.filter(s => !isWord(s))
       : g.symbols)
     if (!syms.length) continue
     const p = useP(g.precedence, g.binary ? null : precAssoc.get(g.precedence) ?? null)
-    for (const ref of bucketRules('unaryOp', g.precedence, syms, rules))
+    for (const ref of bucketRules('unaryOp', g.precedence, syms, rules)) {
       alts.push(`  !${p} ${ref} expr`)
+      if (syms.includes('-')) signRef = ref
+    }
   }
+
+  for (const p of TIGHT_ROWS)
+    rules.push(`${tightName(p)}[@name=UnaryExpr] { !p${p} ${signRef} expr }`)
 
   return [...rules, '', `UnaryExpr {\n${alts.join(' |\n')}\n}`].join('\n')
 }

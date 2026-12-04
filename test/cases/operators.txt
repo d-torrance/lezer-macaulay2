@@ -226,6 +226,97 @@ Program(
 
 Program(UnaryExpr(ArithmeticOp, Identifier))
 
+# Unary minus takes a loose operand at top level
+
+-a*b
+
+==>
+
+Program(UnaryExpr(ArithmeticOp, BinaryExpr(Identifier, ArithmeticOp, Identifier)))
+
+# Unary minus under power stops at multiplication
+
+x^-a*b
+
+==>
+
+Program(
+  BinaryExpr(
+    BinaryExpr(Identifier, ArithmeticOp, UnaryExpr(ArithmeticOp, Identifier)),
+    ArithmeticOp,
+    Identifier))
+
+# Unary minus under subscript stops at multiplication
+
+x_-1*y
+
+==>
+
+Program(
+  BinaryExpr(
+    BinaryExpr(Identifier, AccessOp, UnaryExpr(ArithmeticOp, Integer)),
+    ArithmeticOp,
+    Identifier))
+
+# Unary minus under power stops at adjacency
+
+x^-1 y
+
+==>
+
+Program(
+  Application(
+    BinaryExpr(Identifier, ArithmeticOp, UnaryExpr(ArithmeticOp, Integer)),
+    Identifier))
+
+# Unary minus under power stops at power
+
+x^-a^b
+
+==>
+
+Program(
+  BinaryExpr(
+    BinaryExpr(Identifier, ArithmeticOp, UnaryExpr(ArithmeticOp, Identifier)),
+    ArithmeticOp,
+    Identifier))
+
+# Unary minus under power still takes a postfix operator
+
+x^-a!
+
+==>
+
+Program(
+  BinaryExpr(
+    Identifier,
+    ArithmeticOp,
+    UnaryExpr(ArithmeticOp, PostfixExpr(Identifier, ArithmeticOp))))
+
+# Unary minus under division stops at multiplication
+
+a/-b*c
+
+==>
+
+Program(
+  BinaryExpr(
+    BinaryExpr(Identifier, ArithmeticOp, UnaryExpr(ArithmeticOp, Identifier)),
+    ArithmeticOp,
+    Identifier))
+
+# Unary minus under multiplication stops at addition
+
+a*-b+c
+
+==>
+
+Program(
+  BinaryExpr(
+    BinaryExpr(Identifier, ArithmeticOp, UnaryExpr(ArithmeticOp, Identifier)),
+    ArithmeticOp,
+    Identifier))
+
 # Unary not
 
 not a
