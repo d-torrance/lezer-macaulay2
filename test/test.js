@@ -1,22 +1,27 @@
 import { describe, it } from "node:test"
 import assert from "node:assert/strict"
 import { NodeProp } from "@lezer/common"
-import { parser } from "../dist/index.js"
+import { parser, simpleDocParser } from "../dist/index.js"
 import { fileTests } from "@lezer/generator/test"
 import { readFileSync, readdirSync } from "fs"
 import { join, dirname } from "path"
 import { fileURLToPath } from "url"
 
-const casesDir = join(dirname(fileURLToPath(import.meta.url)), "macaulay2")
+const testDir = dirname(fileURLToPath(import.meta.url))
 
-for (const file of readdirSync(casesDir).filter(f => f.endsWith(".txt"))) {
-  describe(file.replace(/\.txt$/, ""), () => {
-    for (const { name, run } of fileTests(
-      readFileSync(join(casesDir, file), "utf8"), file
-    ))
-      it(name, () => run(parser))
-  })
+function caseFiles(dir, parser) {
+  for (const file of readdirSync(join(testDir, dir)).filter(f => f.endsWith(".txt"))) {
+    describe(file.replace(/\.txt$/, ""), () => {
+      for (const { name, run } of fileTests(
+        readFileSync(join(testDir, dir, file), "utf8"), file
+      ))
+        it(name, () => run(parser))
+    })
+  }
 }
+
+describe("macaulay2", () => caseFiles("macaulay2", parser))
+describe("simpledoc", () => caseFiles("simpledoc", simpleDocParser))
 
 describe("bracket props", () => {
   for (const [open, close] of [["(", ")"], ["[", "]"], ["{", "}"], ["<|", "|>"]])
@@ -25,4 +30,56 @@ describe("bracket props", () => {
       assert.deepEqual(type(open).prop(NodeProp.closedBy), [close])
       assert.deepEqual(type(close).prop(NodeProp.openedBy), [open])
     })
+})
+
+// Overlay mounts do not appear in a tree's string form, so look them up by
+// position.
+describe("mounted languages", () => {
+  const innermost = (src, text) => parser.parse(src).resolveInner(src.indexOf(text) + 1, 1)
+  const ancestors = node => {
+    const names = []
+    for (let n = node; n; n = n.parent) names.push(n.name)
+    return names
+  }
+
+  it("doc holds SimpleDoc", () => {
+    const src = "doc ///\n  Key\n    foo\n  Headline\n    bar\n///\n"
+    assert.equal(innermost(src, "Key").name, "Keyword")
+    assert.equal(innermost(src, "Headline").name, "Keyword")
+    assert.deepEqual(ancestors(innermost(src, "foo")),
+      ["Identifier", "Program", "Section", "Docstring", "TripleSlashString", "Application", "Program"])
+  })
+
+  it("multidoc and document hold SimpleDoc", () => {
+    for (const f of ["multidoc", "document"])
+      assert.equal(innermost(`${f} ///\nKey\n  foo\n///`, "Key").name, "Keyword")
+  })
+
+  it("TEST holds Macaulay2", () => {
+    const src = "TEST ///\nassert(1 == 1)\n///\n"
+    assert.equal(innermost(src, "assert").name, "BuiltinFunction")
+  })
+
+  it("other strings are strings", () => {
+    const src = "f ///\nKey\n  foo\n///\n"
+    assert.equal(innermost(src, "Key").name, "TripleSlashString")
+  })
+
+  it("@...@ holds Macaulay2", () => {
+    const src = "doc ///\nText\n  See @TO foo@.\n///\n"
+    assert.equal(innermost(src, "foo").name, "Identifier")
+    assert.equal(innermost(src, "See").name, "Prose")
+  })
+
+  it("leaves the backslash of \\@ out of @...@", () => {
+    const src = "doc ///\nText\n  @TO symbol \\@ @\n///\n"
+    const tree = parser.parse(src)
+    const quote = tree.resolveInner(src.indexOf("symbol") + 1, 1).parent
+    assert.equal(quote.name, "QuoteExpr")
+    assert.equal(quote.lastChild.name, "QuotedOperator")
+  })
+
+  it("an unterminated docstring still mounts", () => {
+    assert.equal(innermost("doc ///\nKey\n  foo", "Key").name, "Keyword")
+  })
 })

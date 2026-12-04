@@ -1,0 +1,94 @@
+// SimpleDoc, the docstring language of `doc ///...///`, as parsed by
+// M2/Macaulay2/packages/SimpleDoc.m2 and written up at
+// https://github.com/Macaulay2/M2/wiki/SimpleDoc-language-grammar.  It has its
+// own parse table, mounted on the string in index.js, so it costs the Macaulay2
+// grammar nothing.  SimpleDoc follows the off-side rule, so the structure comes
+// from the indentation tracking in simpledoc-tokens.js.  Like the Macaulay2
+// grammar, it is permissive: which keywords may nest, repeat, or be left empty
+// is left to SimpleDoc.
+
+@context indentation from "./simpledoc-tokens.js"
+
+@external tokens lineEnd from "./simpledoc-tokens.js" { dedent }
+
+// A keyword's kind decides how its body is read, so there is one term per
+// body form rather than per keyword.  They all appear in the tree as Keyword.
+@external tokens lineStart from "./simpledoc-tokens.js" {
+  CommentLine,
+  sectionsKeyword[@name=Keyword],
+  codeKeyword[@name=Keyword],
+  verbatimKeyword[@name=Keyword],
+  proseKeyword[@name=Keyword],
+  itemsKeyword[@name=Keyword],
+  menuKeyword[@name=Keyword],
+  itemStart,
+  entryStart,
+  linkMarker[@name=Marker],
+  textMarker[@name=Marker],
+  codeLine,
+  verbatimLine
+}
+
+@external tokens midLine from "./simpledoc-tokens.js" {
+  ItemName, Separator, ItemType, Abbreviation, Key
+}
+
+// SimpleDoc deletes every line matching ^[[:space:]]*-- before it parses
+// anything else, so a comment line can sit anywhere.
+@skip { space | CommentLine }
+
+@top Docstring { Section* }
+
+Section {
+  sectionsKeyword Section* dedent |
+  codeKeyword Code? dedent |
+  verbatimKeyword Verbatim? dedent |
+  proseKeyword Prose? dedent |
+  itemsKeyword Item* dedent |
+  menuKeyword Entry* dedent
+}
+
+// Bodies that are Macaulay2 code, mounted in index.js.
+Code { codeLine+ }
+
+// Bodies that SimpleDoc takes as raw text.
+Verbatim { verbatimLine+ }
+
+// TeX, with @...@ escaping to a Macaulay2 expression (mounted in index.js).
+Prose { (text | Escape | InlineCode | Math)+ }
+
+// An entry of Inputs or Outputs: a "name:Type -- abbreviation" head, whose
+// description is the more deeply indented lines that follow.
+Item { itemStart ItemName? Separator ItemType? Abbreviation? Prose? dedent }
+
+// An entry of Subnodes or Tree.  `* ` and `> ` mark links and `- ` and `:`
+// free text; an entry is a documentation key unless it is free text or starts
+// with @.
+Entry { entryStart (textMarker Prose? | linkMarker? (Key | Prose)) Entry* dedent }
+
+@tokens {
+  space { $[ \t\r\n]+ }
+
+  Escape { "\\@" }
+
+  InlineCode { "@" (![@\\] | "\\" _)* "@" }
+
+  // Kept to one line: a token cannot see the line structure, so math running
+  // past the end of a line could swallow the next item head or section.
+  Math {
+    "$$" ![$@\n]* "$$" |
+    "$" ![$@\n]+ "$" |
+    "\\(" (![\\@\n] | "\\" ![)@\n])* "\\)" |
+    "\\[" (![\\@\n] | "\\" ![\]@\n])* "\\]"
+  }
+
+  // Everything else on the line.  It never starts with whitespace, so it does
+  // not compete with `space`.  A `$`, `\(`, `\[`, or `\` that starts no Math
+  // is text too, since SimpleDoc hands TeX on unchecked.
+  text {
+    (![@$\\ \t\r\n] | "\\" ![@(\[\n]) (![@$\\\n] | "\\" ![@(\[\n])* |
+    "$" | "\\(" | "\\[" | "\\"
+  }
+
+  @precedence { Escape, Math, text }
+}

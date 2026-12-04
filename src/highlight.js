@@ -34,3 +34,17 @@ export const macaulay2Highlight = styleTags({
   "and or xor not SPACE": t.operatorKeyword,
   "new of": t.keyword,
 })
+
+export const simpleDocHighlight = styleTags({
+  Keyword: t.heading,
+  CommentLine: t.lineComment,
+  Prose: t.content,
+  Verbatim: t.monospace,
+  Escape: t.escape,
+  Math: t.special(t.string),
+  InlineCode: t.special(t.brace),
+  ItemName: t.definition(t.variableName),
+  Separator: t.separator,
+  Abbreviation: t.lineComment,
+  Marker: t.list
+})
