@@ -33,6 +33,11 @@ export const macaulay2Highlight = styleTags({
   "time timing elapsedTime elapsedTiming profile TEST breakpoint step finish": t.keyword,
   "and or xor not SPACE": t.operatorKeyword,
   "new of": t.keyword,
+  "( )": t.paren,
+  "[ ]": t.squareBracket,
+  "{ }": t.brace,
+  "<| |>": t.angleBracket,
+  ",": t.separator,
 })
 
 export const simpleDocHighlight = styleTags({

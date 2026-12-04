@@ -354,6 +354,9 @@ kw<term> { @specialize[@name={term}]<Identifier, term> }
   // Named so that @detectDelim sees them.
   "(" ")" "[" "]" "{" "}" "<|" "|>"
 
+  // Named so that it appears in the tree, for highlighting.
+  ","
+
   // The unicode operators used to need listing here to beat Identifier, which
   // swallowed them; now that Identifier excludes them there is no overlap, and
   // listing them actively broke `a·=b` -- `"·"` came before `"·="`, so the
