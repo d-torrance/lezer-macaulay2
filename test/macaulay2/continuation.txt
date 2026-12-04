@@ -145,5 +145,5 @@ b = 2
 ==>
 
 Program(
-  BinaryExpr(Identifier, AssignmentOp, Integer),
-  BinaryExpr(Identifier, AssignmentOp, Integer))
+  BinaryExpr(Definition, AssignmentOp, Integer),
+  BinaryExpr(Definition, AssignmentOp, Integer))

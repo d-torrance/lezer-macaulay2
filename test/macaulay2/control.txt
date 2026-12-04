@@ -152,7 +152,7 @@ x -> if c then a else b
 
 Program(
   BinaryExpr(
-    Identifier,
+    Definition,
     FunctionOp,
     IfExpr(
       if,

@@ -47,7 +47,7 @@ R = ZZ[x]
 
 Program(
   BinaryExpr(
-    Identifier, AssignmentOp, Application(BuiltinType, Array(Identifier))))
+    Definition, AssignmentOp, Application(BuiltinType, Array(Identifier))))
 
 # Builtin as a for loop variable
 
@@ -117,4 +117,4 @@ x = 1 +
 
 Program(
   BinaryExpr(
-    Identifier, AssignmentOp, BinaryExpr(Integer, ArithmeticOp, BuiltinType)))
+    Definition, AssignmentOp, BinaryExpr(Integer, ArithmeticOp, BuiltinType)))

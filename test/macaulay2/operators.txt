@@ -100,7 +100,7 @@ a = b
 
 ==>
 
-Program(BinaryExpr(Identifier, AssignmentOp, Identifier))
+Program(BinaryExpr(Definition, AssignmentOp, Identifier))
 
 # Define
 
@@ -108,7 +108,7 @@ a := b
 
 ==>
 
-Program(BinaryExpr(Identifier, AssignmentOp, Identifier))
+Program(BinaryExpr(Definition, AssignmentOp, Identifier))
 
 # Arrow
 
@@ -116,7 +116,7 @@ a -> b
 
 ==>
 
-Program(BinaryExpr(Identifier, FunctionOp, Identifier))
+Program(BinaryExpr(Definition, FunctionOp, Identifier))
 
 # Output
 
@@ -190,7 +190,7 @@ a = b == c
 
 Program(
   BinaryExpr(
-    Identifier,
+    Definition,
     AssignmentOp,
     BinaryExpr(Identifier, EqualityOp, Identifier)))
 
@@ -214,9 +214,9 @@ a = b = c
 
 Program(
   BinaryExpr(
-    Identifier,
+    Definition,
     AssignmentOp,
-    BinaryExpr(Identifier, AssignmentOp, Identifier)))
+    BinaryExpr(Definition, AssignmentOp, Identifier)))
 
 # Unary minus
 
@@ -538,7 +538,7 @@ x → x+1
 
 Program(
   BinaryExpr(
-    Identifier,
+    Definition,
     FunctionOp,
     BinaryExpr(Identifier, ArithmeticOp, Integer)))
 
