@@ -105,6 +105,11 @@ describe("mounted languages", () => {
     assert.equal(innermost("doc ///\nKey\n  foo", "Key").name, "Keyword")
   })
 
+  for (const src of ["doc ///", "doc //////", "TEST ///", "TEST //////"])
+    it(`an empty docstring stays a string: ${src}`, () => {
+      assert.equal(parser.parse(src).resolveInner(src.length, -1).name, "TripleSlashString")
+    })
+
   it("the exported parser leaves them as strings", () => {
     const src = "TEST ///\nassert(1 == 1)\n///\n"
     assert.equal(plainParser.parse(src).resolveInner(src.indexOf("assert") + 1, 1).name,

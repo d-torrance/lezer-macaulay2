@@ -10,7 +10,7 @@ const DOC_FUNCTIONS = new Set(["doc", "multidoc", "document"])
 function stringContents(node, input) {
   const to = node.to - node.from >= 6 && input.read(node.to - 3, node.to) == "///"
     ? node.to - 3 : node.to
-  return [{ from: node.from + 3, to }]
+  return [{ from: node.from + 3, to }].filter(r => r.from < r.to)
 }
 
 // `doc ///...///` holds a SimpleDoc docstring and `TEST ///...///` holds
@@ -22,11 +22,9 @@ function nestInMacaulay2(node, input, macaulay2, simpleDoc) {
   const isDoc = prev.name == "BuiltinFunction" &&
     DOC_FUNCTIONS.has(input.read(prev.from, prev.to))
   if (!isDoc && prev.name != "TEST") return null
-  return {
-    parser: isDoc ? simpleDoc : macaulay2,
-    overlay: stringContents(node, input),
-    bracketed: true
-  }
+  const overlay = stringContents(node, input)
+  return overlay.length
+    ? { parser: isDoc ? simpleDoc : macaulay2, overlay, bracketed: true } : null
 }
 
 // The Macaulay2 inside `@...@`.  SimpleDoc turns each `\@` into `@` before
