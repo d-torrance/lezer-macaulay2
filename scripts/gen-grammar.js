@@ -222,7 +222,7 @@ function genUnaryExpr() {
 // STARTS a unicode operator must be excluded or the lexer swallows it: with
 // `\u{b7}` in the continuation class, `a·b` is one identifier instead of the
 // binary `·` that M2 parses (verified against M2 1.26).  Build the complement of
-// the unicode operator starts over [0x80, 0xFFFF] so the exclusion follows
+// the unicode operator starts over [0x80, 0x10FFFF] so the exclusion follows
 // operator-info.json rather than being hard-coded.
 function genIdentifier() {
   const starts = [...new Set(opInfo.binary.flatMap(g => g.symbols)
@@ -233,7 +233,7 @@ function genIdentifier() {
 
   const esc = c => `\\u{${c.toString(16)}}`
   let ranges = '', from = 0x80
-  for (const c of [...starts, 0x10000]) {
+  for (const c of [...starts, 0x110000]) {
     if (c > from) ranges += `${esc(from)}-${esc(c - 1)}`
     from = c + 1
   }
