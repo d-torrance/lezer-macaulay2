@@ -494,6 +494,14 @@ a⋃b
 
 Program(Identifier)
 
+# Identifier outside the Basic Multilingual Plane
+
+𝔞_1
+
+==>
+
+Program(BinaryExpr(Identifier, AccessOp, Integer))
+
 # Greek identifiers around an operator
 
 α+β

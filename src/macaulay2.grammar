@@ -307,7 +307,7 @@ kw<term> { @specialize[@name={term}]<Identifier, term> }
   // that spell a unicode operator (`·`, `⊠`, `⧢`), which would otherwise be
   // swallowed as identifier characters and make `a·b` a single name rather than
   // `a · b`.  See scripts/gen-grammar.js.
-  Identifier { $[a-zA-Z\u{80}-\u{b6}\u{b8}-\u{229f}\u{22a1}-\u{29e1}\u{29e3}-\u{ffff}] ($[a-zA-Z0-9'$\u{80}-\u{b6}\u{b8}-\u{229f}\u{22a1}-\u{29e1}\u{29e3}-\u{ffff}])* }
+  Identifier { $[a-zA-Z\u{80}-\u{b6}\u{b8}-\u{229f}\u{22a1}-\u{29e1}\u{29e3}-\u{10ffff}] ($[a-zA-Z0-9'$\u{80}-\u{b6}\u{b8}-\u{229f}\u{22a1}-\u{29e1}\u{29e3}-\u{10ffff}])* }
 
   Integer {
     $[0-9]+ |
