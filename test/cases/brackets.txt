@@ -77,7 +77,7 @@ map(R,,f)
 ==>
 
 Program(
-  Application(Identifier, ParenExpr(Sequence(Identifier, Identifier))))
+  Application(BuiltinFunction, ParenExpr(Sequence(Identifier, Identifier))))
 
 # Leading omitted argument
 

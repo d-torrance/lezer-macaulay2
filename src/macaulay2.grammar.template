@@ -19,6 +19,10 @@
 // Declared AFTER spaceTokens so adjacency still wins in `f 1..2`.  Splits the one
 // case the declarative Float rule below cannot: a digit run followed by `..`.
 @external tokens rangeIntTokens from "./tokens.js" { RangeInteger[@name=Integer] }
+// Builtin names get their own nodes so styleTags can colour them.
+@external specialize { Identifier } builtinName from "./tokens.js" {
+  BuiltinConstant, BuiltinType, BuiltinFunction
+}
 
 // `space` includes newlines: a newline that is *not* a statement boundary (e.g.
 // after a binary operator, where `sep` cannot shift) is skipped as a line
@@ -42,8 +46,10 @@
 // matching M2 where `a, b` builds a Sequence.
 stmt { Sequence | expr }
 
+name { Identifier | BuiltinConstant | BuiltinType | BuiltinFunction }
+
 expr {
-  Identifier |
+  name |
   Integer |
   RangeInteger |
   Float |
@@ -122,7 +128,7 @@ ctlClause {
 
 IfExpr    { !pctl kw<"if">    expr       ctlClauses }
 WhileExpr { !pctl kw<"while"> expr       ctlClauses }
-ForExpr   { !pctl kw<"for">   Identifier ctlClauses }
+ForExpr   { !pctl kw<"for">   name       ctlClauses }
 TryExpr   { !pctl kw<"try">   expr       ctlClauses }
 NewExpr   { !pctl kw<"new">   expr       ctlClauses }
 
@@ -135,7 +141,7 @@ OfClause     { kw<"of"> expr }
 WhenClause   { kw<"when"> expr }
 ListClause   { kw<"list"> expr }
 DoClause     { kw<"do"> expr }
-ExceptClause { kw<"except"> Identifier }
+ExceptClause { kw<"except"> name }
 
 // The quoted name may be an OPERATOR rather than an identifier: M2 method keys
 // such as `(symbol ==, Ring, Ring)` and `installMethod(symbol _, ...)` are how
@@ -144,7 +150,7 @@ ExceptClause { kw<"except"> Identifier }
 // and the operator that follows is unambiguously the quoted name.
 QuoteExpr {
   (kw<"symbol"> | kw<"global"> | kw<"local"> |
-   kw<"threadLocal"> | kw<"threadVariable">) (Identifier | QuotedOperator)
+   kw<"threadLocal"> | kw<"threadVariable">) (name | QuotedOperator)
 }
 
 kw<term> { @specialize[@name={term}]<Identifier, term> }

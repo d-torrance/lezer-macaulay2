@@ -225,7 +225,7 @@ installMethod(symbol _, A, B, f)
 
 Program(
   Application(
-    Identifier,
+    BuiltinFunction,
     ParenExpr(
       Sequence(
         QuoteExpr(symbol, QuotedOperator),
@@ -305,7 +305,7 @@ ZZ/101[x_1..x_5]
 
 Program(
   Application(
-    BinaryExpr(Identifier, ArithmeticOp, Integer),
+    BinaryExpr(BuiltinType, ArithmeticOp, Integer),
     Array(
       BinaryExpr(
         BinaryExpr(Identifier, AccessOp, Integer),

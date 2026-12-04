@@ -1,0 +1,103 @@
+# Builtin constant
+
+true
+
+==>
+
+Program(BuiltinConstant)
+
+# Builtin type
+
+ZZ
+
+==>
+
+Program(BuiltinType)
+
+# Builtin function
+
+print
+
+==>
+
+Program(BuiltinFunction)
+
+# Builtin next to an ordinary name
+
+R = ZZ[x]
+
+==>
+
+Program(
+  BinaryExpr(
+    Identifier, AssignmentOp, Application(BuiltinType, Array(Identifier))))
+
+# Builtin as a for loop variable
+
+for ZZ in L do x
+
+==>
+
+Program(
+  ForExpr(for, BuiltinType, InClause(in, Identifier), DoClause(do, Identifier)))
+
+# Builtin after except
+
+try f except print
+
+==>
+
+Program(TryExpr(try, Identifier, ExceptClause(except, BuiltinFunction)))
+
+# Quoted builtin
+
+symbol ZZ
+global print
+
+==>
+
+Program(QuoteExpr(symbol, BuiltinType), QuoteExpr(global, BuiltinFunction))
+
+# Builtin applied to an argument
+
+print x
+
+==>
+
+Program(Application(BuiltinFunction, Identifier))
+
+# Builtin as an argument
+
+f print
+
+==>
+
+Program(Application(Identifier, BuiltinFunction))
+
+# Builtin type applied by adjacency
+
+QQ x
+
+==>
+
+Program(Application(BuiltinType, Identifier))
+
+# Builtin starts a new statement after a newline
+
+f
+print x
+
+==>
+
+Program(Identifier, Application(BuiltinFunction, Identifier))
+
+# Builtin on a continuation line
+
+x = 1 +
+  ZZ
+
+==>
+
+Program(
+  BinaryExpr(
+    Identifier, AssignmentOp, BinaryExpr(Integer, ArithmeticOp, BuiltinType)))
