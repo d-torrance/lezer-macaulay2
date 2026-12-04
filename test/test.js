@@ -44,13 +44,13 @@ describe("punctuation tags", () => {
     { tag: t.brace, class: "brace" }, { tag: t.angleBracket, class: "angle" },
     { tag: t.separator, class: "separator" }
   ])
-  const src = "f(a, [b], {c}, <|d|>)"
+  const src = "f(a, [b], {c}, <|d|>); g"
   const classes = {}
   highlightTree(parser.parse(src), highlighter, (from, to, cls) => {
     for (let i = from; i < to; i++) classes[src[i]] = cls
   })
   for (const [chars, cls] of [["()", "paren"], ["[]", "square"], ["{}", "brace"],
-                              ["<>", "angle"], [",", "separator"]])
+                              ["<>", "angle"], [",;", "separator"]])
     it(`${chars} ${cls}`, () => { for (const c of chars) assert.equal(classes[c], cls) })
 })
 
