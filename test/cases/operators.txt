@@ -510,6 +510,38 @@ Program(Application(Identifier, Application(Identifier, Identifier)))
 
 Program(BinaryExpr(Identifier, AccessOp, Integer))
 
+# Unicode synonym of a binary operator
+
+f ⊗ g ⊕ h
+
+==>
+
+Program(
+  BinaryExpr(
+    BinaryExpr(Identifier, ArithmeticOp, Identifier),
+    ArithmeticOp,
+    Identifier))
+
+# Unicode synonym of a comparison
+
+a ≤ b
+
+==>
+
+Program(BinaryExpr(Identifier, ComparisonOp, Identifier))
+
+# Unicode synonym of the arrow
+
+x → x+1
+
+==>
+
+Program(
+  BinaryExpr(
+    Identifier,
+    FunctionOp,
+    BinaryExpr(Identifier, ArithmeticOp, Integer)))
+
 # Greek identifiers around an operator
 
 α+β

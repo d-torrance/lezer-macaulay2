@@ -113,19 +113,21 @@ expr {
 }
 
 binOp13AugmentedAssignmentOp[@name=AugmentedAssignmentOp] { "<==>=" | "===>=" | "..<=" | "@@?=" | "^**=" | "==>=" | "??=" | "..=" | "@@=" | "**=" | "//=" | "\\\\=" | "^^=" | "++=" | "<<=" | ">>=" | "|_=" | "|-=" | "||=" | "_=" | "-=" | "·=" | "@=" | "*=" | "/=" | "\\=" | "&=" | "%=" | "^=" | "+=" | "|=" | "~=" | "⊠=" | "⧢=" }
-binOp13FunctionOp[@name=FunctionOp] { "->" }
-binOp13AssignmentOp[@name=AssignmentOp] { ":=" | "<-" | "=" }
-binOp13Operator[@name=Operator] { "=>" | ">>" }
+binOp13FunctionOp[@name=FunctionOp] { "->" | "→" }
+binOp13AssignmentOp[@name=AssignmentOp] { ":=" | "<-" | "←" | "=" }
+binOp13Operator[@name=Operator] { "=>" | ">>" | "⇒" | "≫" }
 binOp13 { binOp13AugmentedAssignmentOp | binOp13FunctionOp | binOp13AssignmentOp | binOp13Operator }
-binOp18Operator[@name=Operator] { "<<" }
-binOp19Operator[@name=Operator] { "|-" }
+binOp18Operator[@name=Operator] { "<<" | "≪" }
+binOp19Operator[@name=Operator] { "|-" | "⊢" }
 binOp21Operator[@name=Operator] { "<===" | "===>" }
 binOp23Operator[@name=Operator] { "<==>" }
 binOp25Operator[@name=Operator] { "<==" | "==>" }
-binOp27Operator[@name=Operator] { "??" }
+binOp27Operator[@name=Operator] { "??" | "∨" }
 binOp27 { kw<"or"> | binOp27Operator }
-binOp35EqualityOp[@name=EqualityOp] { "=!=" | "===" | "!=" | "==" }
-binOp35ComparisonOp[@name=ComparisonOp] { "<=" | ">=" | "?" | "<" | ">" }
+binOp31Operator[@name=Operator] { "∧" }
+binOp31 { kw<"and"> | binOp31Operator }
+binOp35EqualityOp[@name=EqualityOp] { "=!=" | "===" | "!=" | "==" | "≠" }
+binOp35ComparisonOp[@name=ComparisonOp] { "<=" | ">=" | "?" | "<" | ">" | "≤" | "≥" }
 binOp35ArithmeticOp[@name=ArithmeticOp] { "~" }
 binOp35 { binOp35EqualityOp | binOp35ComparisonOp | binOp35ArithmeticOp }
 binOp38Operator[@name=Operator] { "||" }
@@ -134,9 +136,9 @@ binOp42Operator[@name=Operator] { "|" }
 binOp44Operator[@name=Operator] { "^^" }
 binOp46ArithmeticOp[@name=ArithmeticOp] { "&" }
 binOp48Operator[@name=Operator] { "..<" | ".." }
-binOp50ArithmeticOp[@name=ArithmeticOp] { "++" | "-" | "+" }
+binOp50ArithmeticOp[@name=ArithmeticOp] { "++" | "-" | "+" | "⊕" }
 binOp52ArithmeticOp[@name=ArithmeticOp] { "·" }
-binOp54ArithmeticOp[@name=ArithmeticOp] { "**" | "⊠" | "⧢" }
+binOp54ArithmeticOp[@name=ArithmeticOp] { "**" | "⊗" | "⊠" | "⧢" }
 binOp57FunctionOp[@name=FunctionOp] { "\\\\" | "\\" }
 binOp58ArithmeticOp[@name=ArithmeticOp] { "//" | "*" | "/" | "%" }
 binOp59Operator[@name=Operator] { "@" }
@@ -158,7 +160,7 @@ BinaryExpr {
   expr !p25 binOp25Operator expr |
   expr !p27 binOp27 expr |
   expr !p29 kw<"xor"> expr |
-  expr !p31 kw<"and"> expr |
+  expr !p31 binOp31 expr |
   expr !p35 binOp35 expr |
   expr !p38 binOp38Operator expr |
   expr !p39 binOp39ArithmeticOp expr |
@@ -193,12 +195,12 @@ PostfixExpr {
 
 debugKw { kw<"elapsedTiming"> | kw<"elapsedTime"> | kw<"breakpoint"> | kw<"continue"> | kw<"profile"> | kw<"finish"> | kw<"return"> | kw<"shield"> | kw<"timing"> | kw<"break"> | kw<"catch"> | kw<"throw"> | kw<"step"> | kw<"TEST"> | kw<"time"> | kw<"trap"> }
 DebugExpr { !pctl debugKw expr? }
-unaryOp18Operator[@name=Operator] { "<<" }
-unaryOp20Operator[@name=Operator] { "|-" }
+unaryOp18Operator[@name=Operator] { "<<" | "≪" }
+unaryOp20Operator[@name=Operator] { "|-" | "⊢" }
 unaryOp22Operator[@name=Operator] { "<===" }
 unaryOp26Operator[@name=Operator] { "<==" }
 unaryOp28Operator[@name=Operator] { "??" }
-unaryOp36ComparisonOp[@name=ComparisonOp] { "<=" | ">=" | "?" | "<" | ">" }
+unaryOp36ComparisonOp[@name=ComparisonOp] { "<=" | ">=" | "?" | "<" | ">" | "≤" | "≥" }
 unaryOp36ArithmeticOp[@name=ArithmeticOp] { "~" }
 unaryOp50ArithmeticOp[@name=ArithmeticOp] { "-" | "+" }
 unaryOp58ArithmeticOp[@name=ArithmeticOp] { "*" }
@@ -306,7 +308,7 @@ kw<term> { @specialize[@name={term}]<Identifier, term> }
   // are generated; see MATH_RANGES in scripts/gen-grammar.js.
   Identifier { $[a-zA-Z\u{80}-\u{9f}\u{c0}-\u{d6}\u{d8}-\u{f6}\u{f8}-\u{217f}\u{2400}-\u{27bf}\u{2800}-\u{28ff}\u{2c00}-\u{10ffff}] ($[a-zA-Z0-9'$\u{80}-\u{9f}\u{c0}-\u{d6}\u{d8}-\u{f6}\u{f8}-\u{217f}\u{2400}-\u{27bf}\u{2800}-\u{28ff}\u{2c00}-\u{10ffff}])* }
 
-  mathSymbol[@name=Identifier] { $[\u{a0}-\u{b6}\u{b8}-\u{bf}\u{d7}-\u{d7}\u{f7}-\u{f7}\u{2180}-\u{229f}\u{22a1}-\u{23ff}\u{27c0}-\u{27ff}\u{2900}-\u{29e1}\u{29e3}-\u{2bff}] }
+  mathSymbol[@name=Identifier] { $[\u{a0}-\u{b6}\u{b8}-\u{bf}\u{d7}-\u{d7}\u{f7}-\u{f7}\u{2180}-\u{218f}\u{2191}-\u{2191}\u{2193}-\u{21d1}\u{21d3}-\u{2226}\u{2229}-\u{225f}\u{2261}-\u{2263}\u{2266}-\u{2269}\u{226c}-\u{2294}\u{2296}-\u{2296}\u{2298}-\u{229f}\u{22a1}-\u{22a1}\u{22a3}-\u{23ff}\u{27c0}-\u{27ff}\u{2900}-\u{29e1}\u{29e3}-\u{2bff}] }
 
   Integer {
     $[0-9]+ |
