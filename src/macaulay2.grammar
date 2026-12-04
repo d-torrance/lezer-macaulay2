@@ -116,15 +116,18 @@ binOp13AugmentedAssignmentOp[@name=AugmentedAssignmentOp] { "<==>=" | "===>=" | 
 binOp13FunctionOp[@name=FunctionOp] { "->" }
 binOp13AssignmentOp[@name=AssignmentOp] { ":=" | "<-" | "=" }
 binOp13Operator[@name=Operator] { "=>" | ">>" }
+binOp13 { binOp13AugmentedAssignmentOp | binOp13FunctionOp | binOp13AssignmentOp | binOp13Operator }
 binOp18Operator[@name=Operator] { "<<" }
 binOp19Operator[@name=Operator] { "|-" }
 binOp21Operator[@name=Operator] { "<===" | "===>" }
 binOp23Operator[@name=Operator] { "<==>" }
 binOp25Operator[@name=Operator] { "<==" | "==>" }
 binOp27Operator[@name=Operator] { "??" }
+binOp27 { kw<"or"> | binOp27Operator }
 binOp35EqualityOp[@name=EqualityOp] { "=!=" | "===" | "!=" | "==" }
 binOp35ComparisonOp[@name=ComparisonOp] { "<=" | ">=" | "?" | "<" | ">" }
 binOp35ArithmeticOp[@name=ArithmeticOp] { "~" }
+binOp35 { binOp35EqualityOp | binOp35ComparisonOp | binOp35ArithmeticOp }
 binOp38Operator[@name=Operator] { "||" }
 binOp39ArithmeticOp[@name=ArithmeticOp] { ":" }
 binOp42Operator[@name=Operator] { "|" }
@@ -139,28 +142,24 @@ binOp58ArithmeticOp[@name=ArithmeticOp] { "//" | "*" | "/" | "%" }
 binOp59Operator[@name=Operator] { "@" }
 binOp66AccessOp[@name=AccessOp] { "@@?" }
 binOp66FunctionOp[@name=FunctionOp] { "@@" }
+binOp66 { binOp66AccessOp | binOp66FunctionOp }
 binOp70Operator[@name=Operator] { "_<=" | "_>=" | "^<=" | "^>=" | "_<" | "_>" | "^<" | "^>" }
 binOp70ArithmeticOp[@name=ArithmeticOp] { "^**" | "^" }
 binOp70AccessOp[@name=AccessOp] { ".?" | "#?" | "_" | "." | "#" }
 binOp70FunctorOp[@name=FunctorOp] { "|_" }
+binOp70 { binOp70Operator | binOp70ArithmeticOp | binOp70AccessOp | binOp70FunctorOp }
 
 BinaryExpr {
-  expr !p13 binOp13AugmentedAssignmentOp expr |
-  expr !p13 binOp13FunctionOp expr |
-  expr !p13 binOp13AssignmentOp expr |
-  expr !p13 binOp13Operator expr |
+  expr !p13 binOp13 expr |
   expr !p18 binOp18Operator expr |
   expr !p19 binOp19Operator expr |
   expr !p21 binOp21Operator expr |
   expr !p23 binOp23Operator expr |
   expr !p25 binOp25Operator expr |
-  expr !p27 kw<"or"> expr |
-  expr !p27 binOp27Operator expr |
+  expr !p27 binOp27 expr |
   expr !p29 kw<"xor"> expr |
   expr !p31 kw<"and"> expr |
-  expr !p35 binOp35EqualityOp expr |
-  expr !p35 binOp35ComparisonOp expr |
-  expr !p35 binOp35ArithmeticOp expr |
+  expr !p35 binOp35 expr |
   expr !p38 binOp38Operator expr |
   expr !p39 binOp39ArithmeticOp expr |
   expr !p42 binOp42Operator expr |
@@ -173,26 +172,22 @@ BinaryExpr {
   expr !p57 binOp57FunctionOp expr |
   expr !p58 binOp58ArithmeticOp expr |
   expr !p59 binOp59Operator expr |
-  expr !p66 binOp66AccessOp expr |
-  expr !p66 binOp66FunctionOp expr |
-  expr !p70 binOp70Operator expr |
-  expr !p70 binOp70ArithmeticOp expr |
-  expr !p70 binOp70AccessOp expr |
-  expr !p70 binOp70FunctorOp expr
+  expr !p66 binOp66 expr |
+  expr !p70 binOp70 expr
 }
 
 postfixOp64ArithmeticOp[@name=ArithmeticOp] { "(*)" }
 postfixOp68FunctorOp[@name=FunctorOp] { "_*" | "^*" | "^~" }
 postfixOp68Operator[@name=Operator] { "_~" }
+postfixOp68 { postfixOp68FunctorOp | postfixOp68Operator }
 postfixOp72FunctorOp[@name=FunctorOp] { "_!" | "^!" }
 postfixOp72ArithmeticOp[@name=ArithmeticOp] { "!" }
+postfixOp72 { postfixOp72FunctorOp | postfixOp72ArithmeticOp }
 
 PostfixExpr {
   expr !p64 postfixOp64ArithmeticOp |
-  expr !p68 postfixOp68FunctorOp |
-  expr !p68 postfixOp68Operator |
-  expr !p72 postfixOp72FunctorOp |
-  expr !p72 postfixOp72ArithmeticOp
+  expr !p68 postfixOp68 |
+  expr !p72 postfixOp72
 }
 
 debugKw { kw<"elapsedTiming"> | kw<"elapsedTime"> | kw<"breakpoint"> | kw<"continue"> | kw<"profile"> | kw<"finish"> | kw<"return"> | kw<"shield"> | kw<"timing"> | kw<"break"> | kw<"catch"> | kw<"throw"> | kw<"step"> | kw<"TEST"> | kw<"time"> | kw<"trap"> }

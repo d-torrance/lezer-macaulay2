@@ -113,6 +113,14 @@ function bucketRules(prefix, prec, syms, rules) {
   return refs
 }
 
+// One production per row, not per bucket: a smaller LR table.
+function rowOperator(prefix, prec, syms, rules) {
+  const refs = bucketRules(prefix, prec, syms, rules)
+  if (refs.length == 1) return refs[0]
+  rules.push(`${prefix}${prec} { ${refs.join(' | ')} }`)
+  return `${prefix}${prec}`
+}
+
 // --- BinaryExpr (one faithful alternative per group) ---
 function genBinaryExpr() {
   const rules = []
@@ -130,8 +138,8 @@ function genBinaryExpr() {
   // keeps the LR table from exploding.
   for (const g of groups) {
     const p = useP(g.precedence, g.associativity)
-    for (const ref of bucketRules('binOp', g.precedence, longestFirst(g.symbols), rules))
-      alts.push(`  expr !${p} ${ref} expr`)
+    const op = rowOperator('binOp', g.precedence, longestFirst(g.symbols), rules)
+    alts.push(`  expr !${p} ${op} expr`)
   }
   return [...rules, '', `BinaryExpr {\n${alts.join(' |\n')}\n}`].join('\n')
 }
@@ -142,8 +150,7 @@ function genPostfixExpr() {
   const alts = []
   for (const g of [...opInfo.postfix].sort((a, b) => a.precedence - b.precedence)) {
     const p = useP(g.precedence)
-    for (const ref of bucketRules('postfixOp', g.precedence, longestFirst(g.symbols), rules))
-      alts.push(`  expr !${p} ${ref}`)
+    alts.push(`  expr !${p} ${rowOperator('postfixOp', g.precedence, longestFirst(g.symbols), rules)}`)
   }
   return [...rules, '', `PostfixExpr {\n${alts.join(' |\n')}\n}`].join('\n')
 }
