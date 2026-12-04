@@ -76,13 +76,12 @@
 // Control constructs are ordinary `expr` alternatives — a single shared
 // nonterminal used for every operand.  This is what keeps the LR table from
 // exploding: the earlier OOMs came from giving operators a SEPARATE
-// right-operand nonterminal (replicating the control subgrammar across all ~23
-// levels) AND from an inverted @precedence order leaving conflicts unresolved.
+// right-operand nonterminal (replicating the control subgrammar across every
+// level) AND from an inverted @precedence order leaving conflicts unresolved.
 // With the correct order (see gen-grammar.js) the constructs sit at the loosest
 // `pctl` level and their clause bodies extend right, so `1 + if p then a else b`
 // is `1 + (if ...)` and `if x then y else z + w` is `if x then y else (z + w)`,
-// while `(if ...) + 1` needs parens.  Builds in ~3.3 GB (npm build caps at 6 GB;
-// npm run check:mem guards at 4.6 GB).
+// while `(if ...) + 1` needs parens.
 //
 // A statement (top level or inside brackets) may also be a bare comma sequence,
 // matching M2 where `a, b` builds a Sequence.
@@ -286,13 +285,13 @@ AngleBarList { "<|" listBody? "|>" }
 // optional else, `for` with optional from/to/when plus a loop body, and so on --
 // is what made this grammar cost 3.4 GB to build, roughly eight times python or
 // javascript.  The reason is that a clause body is the shared `expr`, so at every
-// position inside one, at every one of the ~24 operator precedence levels, the
-// generator has to materialise a state answering "extend this expression, or stop
-// and take trailing clause Y?", and the set of possible Y differed per construct.
-// The contexts multiplied with the precedence levels.  Collapsing them to one
-// shared continuation drops the build to ~365 MB and 2.4s.  (Measured: giving
-// each construct its OWN clause set costs ~1269 MB, so it really is the number of
-// distinct continuations that matters, not the number of constructs.)
+// position inside one, at every operator precedence level, the generator has to
+// materialise a state answering "extend this expression, or stop and take
+// trailing clause Y?", and the set of possible Y differed per construct.  The
+// contexts multiplied with the precedence levels.  Collapsing them to one shared
+// continuation cut the build to about a tenth.  (Measured: giving each construct
+// its OWN clause set cost ~1269 MB, so it really is the number of distinct
+// continuations that matters, not the number of constructs.)
 //
 // The cost is that clause combinations are no longer validated: `if a do b` and
 // `new T then U` parse happily, and `for i` needs no body.  That is deliberate.
