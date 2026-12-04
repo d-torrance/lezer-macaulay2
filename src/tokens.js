@@ -206,11 +206,22 @@ function continuesStatement(input, k) {
 }
 
 // Read the identifier-like word ending just before the current position, looking
-// back across any inline whitespace (so it works whether this tokenizer fires at
-// the gap itself or again at the next token after @skip consumed the spaces).
+// back across inline whitespace and block comments (so it works whether this
+// tokenizer fires at the gap itself or again at the next token after @skip
+// consumed them).
 function precedingWord(input) {
   let k = -1
-  while (input.peek(k) == SP || input.peek(k) == TAB) k--
+  for (;;) {
+    while (input.peek(k) == SP || input.peek(k) == TAB) k--
+    if (input.peek(k) != 45 /* - */ || input.peek(k - 1) != 42 /* * */) break
+    // Back to the `-*` that opened this comment (comments don't nest).
+    let j = k - 3
+    const limit = k - LOOKAHEAD_BUDGET
+    while (j > limit && input.peek(j) >= 0 &&
+           !(input.peek(j) == 45 && input.peek(j + 1) == 42)) j--
+    if (j <= limit || input.peek(j) < 0) break
+    k = j - 1
+  }
   let chars = []
   for (; isIdentChar(input.peek(k)) && chars.length < 16; k--)
     chars.push(input.peek(k))
