@@ -1,6 +1,6 @@
 // Regression guard for the LR-table blow-up documented in the grammar template.
 // Generates the grammar and runs @lezer/generator's buildParserFile under a heap
-// cap.  The build peaks around ~365 MB, in the same range as @lezer/python (406
+// cap.  The build peaks around ~440 MB, in the same range as @lezer/python (406
 // MB) and @lezer/javascript (561 MB) measured the same way.
 //
 // It used to take ~3.4 GB, because each control construct spelled its own chain
