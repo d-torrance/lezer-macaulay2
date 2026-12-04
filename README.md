@@ -79,4 +79,4 @@ npm run check:mem      # check that the grammar builds under a memory cap
 
 ## License
 
-MIT
+[MIT](LICENSE)
