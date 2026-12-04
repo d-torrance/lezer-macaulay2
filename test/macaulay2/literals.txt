@@ -108,6 +108,32 @@ Program(String)
 
 Program(String)
 
+# String spanning lines
+
+"hello
+world"
+
+==>
+
+Program(String)
+
+# Unterminated string runs to the end
+
+x = "abc
+y = 1
+
+==>
+
+Program(BinaryExpr(Identifier, AssignmentOp, String))
+
+# Unterminated string ending in a backslash
+
+x = "abc\
+
+==>
+
+Program(BinaryExpr(Identifier, AssignmentOp, String))
+
 # Line comment
 
 -- this is a comment

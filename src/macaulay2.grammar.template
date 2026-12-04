@@ -220,7 +220,8 @@ kw<term> { @specialize[@name={term}]<identifier, term> }
     $[0-9]+ ("e" | "E") $[+\-]? $[0-9]+
   }
 
-  String { '"' (!["\\] | "\\" _)* '"' }
+  // Unterminated, runs to the end of input: strings may span lines.
+  String { '"' (!["\\] | "\\" (_ | @eof))* ('"' | @eof) }
 
   LineComment { "--" ![\n]* }
 
