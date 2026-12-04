@@ -124,7 +124,7 @@ y = 1
 
 ==>
 
-Program(BinaryExpr(Identifier, AssignmentOp, String))
+Program(BinaryExpr(Definition, AssignmentOp, String))
 
 # Unterminated string ending in a backslash
 
@@ -132,7 +132,7 @@ x = "abc\
 
 ==>
 
-Program(BinaryExpr(Identifier, AssignmentOp, String))
+Program(BinaryExpr(Definition, AssignmentOp, String))
 
 # Line comment
 
