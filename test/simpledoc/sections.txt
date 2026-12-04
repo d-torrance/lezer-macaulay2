@@ -36,7 +36,7 @@ Docstring(Section(Keyword,
   Section(Keyword,
     Section(Keyword, Prose),
     Section(Keyword, Program(
-      BinaryExpr(Identifier, AssignmentOp, Application(BuiltinType, Array("[", Identifier, "]"))),
+      BinaryExpr(Definition, AssignmentOp, Application(BuiltinType, Array("[", Identifier, "]"))),
       BinaryExpr(Identifier, ArithmeticOp, Integer))))))
 
 # Empty sections
@@ -116,7 +116,7 @@ Example
 ==>
 
 Docstring(Section(Keyword, Program(
-  BinaryExpr(Identifier, AssignmentOp, Integer),
+  BinaryExpr(Definition, AssignmentOp, Integer),
   LineComment,
   BinaryExpr(Identifier, ArithmeticOp, Integer))))
 

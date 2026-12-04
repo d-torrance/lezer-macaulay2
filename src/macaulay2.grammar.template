@@ -20,7 +20,7 @@
 // case the declarative Float rule below cannot: a digit run followed by `..`.
 @external tokens rangeIntTokens from "./tokens.js" { RangeInteger[@name=Integer] }
 // Builtin names get their own nodes so styleTags can colour them.
-@external specialize { Identifier } builtinName from "./tokens.js" {
+@external specialize { identifier } builtinName from "./tokens.js" {
   Boolean, Nothing, BuiltinConstant, BuiltinType, BuiltinFunction
 }
 
@@ -46,7 +46,19 @@
 //
 // A statement (top level or inside brackets) may also be a bare comma sequence,
 // matching M2 where `a, b` builds a Sequence.
-stmt { Sequence | expr }
+stmt { Sequence | loose }
+
+// Where an assignment may begin -- a statement, a clause body, a sequence
+// element, or the right side of an assignment -- a plain name before `=`, `:=`,
+// or `->` is a Definition, so that it can be tagged as one.  Only there: after
+// an operator, the left side of `=` is the whole tighter expression, so the `i`
+// in `M_i = 3` defines nothing.  `!def` picks Definition over Identifier where
+// either would parse.  The assignment itself, definitionExpr, is generated with
+// the operators.
+loose { expr | definitionExpr }
+
+Definition { !def identifier }
+Identifier { identifier }
 
 name { Identifier | mathSymbol | Boolean | Nothing | BuiltinConstant | BuiltinType | BuiltinFunction }
 
@@ -97,7 +109,7 @@ listBody { stmt (sep stmt)* sep? }
 // `operatorAttributes`, and both `(,1)` and `(1,)` evaluate.  The hole produces
 // no node.
 Sequence { commaElt ("," commaElt)+ }
-commaElt { expr | () }
+commaElt { loose | () }
 
 ParenExpr    { "(" listBody? ")" }
 Array        { "[" listBody? "]" }
@@ -146,15 +158,15 @@ loopExpr<keyword, head> {
   !pctl keyword head (!trailer loopClause | !loopElse ElseClause)*
 }
 
-ThenClause   { kw<"then"> expr }
-ElseClause   { kw<"else"> expr }
+ThenClause   { kw<"then"> loose }
+ElseClause   { kw<"else"> loose }
 FromClause   { kw<"from"> expr }
 ToClause     { kw<"to"> expr }
 InClause     { kw<"in"> expr }
 OfClause     { kw<"of"> expr }
 WhenClause   { kw<"when"> expr }
-ListClause   { kw<"list"> expr }
-DoClause     { kw<"do"> expr }
+ListClause   { kw<"list"> loose }
+DoClause     { kw<"do"> loose }
 ExceptClause { kw<"except"> name }
 
 // The quoted name may be an OPERATOR rather than an identifier: M2 method keys
@@ -167,7 +179,7 @@ QuoteExpr {
    kw<"threadLocal"> | kw<"threadVariable">) (name | QuotedOperator)
 }
 
-kw<term> { @specialize[@name={term}]<Identifier, term> }
+kw<term> { @specialize[@name={term}]<identifier, term> }
 
 @tokens {
   // $ added to continuation class per M2 identifier spec.  The character ranges
@@ -212,5 +224,5 @@ kw<term> { @specialize[@name={term}]<Identifier, term> }
   // swallowed them; now that Identifier excludes them there is no overlap, and
   // listing them actively broke `a·=b` -- `"·"` came before `"·="`, so the
   // shorter token won where Lezer's normal longest-match rule wants the longer.
-  @precedence { LineComment, Float, Integer, Identifier, "-", "." }
+  @precedence { LineComment, Float, Integer, identifier, "-", "." }
 }

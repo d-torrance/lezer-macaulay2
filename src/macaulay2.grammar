@@ -20,7 +20,7 @@
 // case the declarative Float rule below cannot: a digit run followed by `..`.
 @external tokens rangeIntTokens from "./tokens.js" { RangeInteger[@name=Integer] }
 // Builtin names get their own nodes so styleTags can colour them.
-@external specialize { Identifier } builtinName from "./tokens.js" {
+@external specialize { identifier } builtinName from "./tokens.js" {
   Boolean, Nothing, BuiltinConstant, BuiltinType, BuiltinFunction
 }
 
@@ -32,6 +32,7 @@
 @skip { space | ";" | LineComment | BlockComment | ShebangComment }
 
 @precedence {
+  def,
   trailer @right,
   p72,
   p70 @left,
@@ -85,7 +86,19 @@
 //
 // A statement (top level or inside brackets) may also be a bare comma sequence,
 // matching M2 where `a, b` builds a Sequence.
-stmt { Sequence | expr }
+stmt { Sequence | loose }
+
+// Where an assignment may begin -- a statement, a clause body, a sequence
+// element, or the right side of an assignment -- a plain name before `=`, `:=`,
+// or `->` is a Definition, so that it can be tagged as one.  Only there: after
+// an operator, the left side of `=` is the whole tighter expression, so the `i`
+// in `M_i = 3` defines nothing.  `!def` picks Definition over Identifier where
+// either would parse.  The assignment itself, definitionExpr, is generated with
+// the operators.
+loose { expr | definitionExpr }
+
+Definition { !def identifier }
+Identifier { identifier }
 
 name { Identifier | mathSymbol | Boolean | Nothing | BuiltinConstant | BuiltinType | BuiltinFunction }
 
@@ -118,6 +131,10 @@ binOp13FunctionOp[@name=FunctionOp] { "->" | "→" }
 binOp13AssignmentOp[@name=AssignmentOp] { ":=" | "<-" | "←" | "=" }
 binOp13Operator[@name=Operator] { "=>" | ">>" | "⇒" | "≫" }
 binOp13 { binOp13AugmentedAssignmentOp | binOp13FunctionOp | binOp13AssignmentOp | binOp13Operator }
+definitionOp13FunctionOp[@name=FunctionOp] { "->" | "→" }
+definitionOp13AssignmentOp[@name=AssignmentOp] { ":=" | "=" }
+definitionOp13 { definitionOp13FunctionOp | definitionOp13AssignmentOp }
+definitionExpr[@name=BinaryExpr] { Definition !p13 definitionOp13 loose }
 binOp18Operator[@name=Operator] { "<<" | "≪" }
 binOp19Operator[@name=Operator] { "|-" | "⊢" }
 binOp21Operator[@name=Operator] { "<===" | "===>" }
@@ -153,7 +170,7 @@ binOp70FunctorOp[@name=FunctorOp] { "|_" }
 binOp70 { binOp70Operator | binOp70ArithmeticOp | binOp70AccessOp | binOp70FunctorOp }
 
 BinaryExpr {
-  expr !p13 binOp13 expr |
+  expr !p13 binOp13 loose |
   expr !p18 binOp18Operator expr |
   expr !p19 binOp19Operator expr |
   expr !p21 binOp21Operator expr |
@@ -244,7 +261,7 @@ listBody { stmt (sep stmt)* sep? }
 // `operatorAttributes`, and both `(,1)` and `(1,)` evaluate.  The hole produces
 // no node.
 Sequence { commaElt ("," commaElt)+ }
-commaElt { expr | () }
+commaElt { loose | () }
 
 ParenExpr    { "(" listBody? ")" }
 Array        { "[" listBody? "]" }
@@ -293,15 +310,15 @@ loopExpr<keyword, head> {
   !pctl keyword head (!trailer loopClause | !loopElse ElseClause)*
 }
 
-ThenClause   { kw<"then"> expr }
-ElseClause   { kw<"else"> expr }
+ThenClause   { kw<"then"> loose }
+ElseClause   { kw<"else"> loose }
 FromClause   { kw<"from"> expr }
 ToClause     { kw<"to"> expr }
 InClause     { kw<"in"> expr }
 OfClause     { kw<"of"> expr }
 WhenClause   { kw<"when"> expr }
-ListClause   { kw<"list"> expr }
-DoClause     { kw<"do"> expr }
+ListClause   { kw<"list"> loose }
+DoClause     { kw<"do"> loose }
 ExceptClause { kw<"except"> name }
 
 // The quoted name may be an OPERATOR rather than an identifier: M2 method keys
@@ -314,12 +331,12 @@ QuoteExpr {
    kw<"threadLocal"> | kw<"threadVariable">) (name | QuotedOperator)
 }
 
-kw<term> { @specialize[@name={term}]<Identifier, term> }
+kw<term> { @specialize[@name={term}]<identifier, term> }
 
 @tokens {
   // $ added to continuation class per M2 identifier spec.  The character ranges
   // are generated; see MATH_RANGES in scripts/gen-grammar.js.
-  Identifier { $[a-zA-Z\u{80}-\u{9f}\u{c0}-\u{d6}\u{d8}-\u{f6}\u{f8}-\u{217f}\u{2400}-\u{27bf}\u{2800}-\u{28ff}\u{2c00}-\u{10ffff}] ($[a-zA-Z0-9'$\u{80}-\u{9f}\u{c0}-\u{d6}\u{d8}-\u{f6}\u{f8}-\u{217f}\u{2400}-\u{27bf}\u{2800}-\u{28ff}\u{2c00}-\u{10ffff}])* }
+  identifier { $[a-zA-Z\u{80}-\u{9f}\u{c0}-\u{d6}\u{d8}-\u{f6}\u{f8}-\u{217f}\u{2400}-\u{27bf}\u{2800}-\u{28ff}\u{2c00}-\u{10ffff}] ($[a-zA-Z0-9'$\u{80}-\u{9f}\u{c0}-\u{d6}\u{d8}-\u{f6}\u{f8}-\u{217f}\u{2400}-\u{27bf}\u{2800}-\u{28ff}\u{2c00}-\u{10ffff}])* }
 
   mathSymbol[@name=Identifier] { $[\u{a0}-\u{b6}\u{b8}-\u{bf}\u{d7}-\u{d7}\u{f7}-\u{f7}\u{2180}-\u{218f}\u{2191}-\u{2191}\u{2193}-\u{21d1}\u{21d3}-\u{2226}\u{2229}-\u{225f}\u{2261}-\u{2263}\u{2266}-\u{2269}\u{226c}-\u{2294}\u{2296}-\u{2296}\u{2298}-\u{229f}\u{22a1}-\u{22a1}\u{22a3}-\u{23ff}\u{27c0}-\u{27ff}\u{2900}-\u{29e1}\u{29e3}-\u{2bff}] }
 
@@ -361,5 +378,5 @@ kw<term> { @specialize[@name={term}]<Identifier, term> }
   // swallowed them; now that Identifier excludes them there is no overlap, and
   // listing them actively broke `a·=b` -- `"·"` came before `"·="`, so the
   // shorter token won where Lezer's normal longest-match rule wants the longer.
-  @precedence { LineComment, Float, Integer, Identifier, "-", "." }
+  @precedence { LineComment, Float, Integer, identifier, "-", "." }
 }

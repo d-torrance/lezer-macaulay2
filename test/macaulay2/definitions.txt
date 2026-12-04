@@ -1,0 +1,83 @@
+# Assignment defines its target
+
+x = 1
+
+==>
+
+Program(BinaryExpr(Definition, AssignmentOp, Integer))
+
+# Arrow defines its parameter
+
+f = x -> x^2
+
+==>
+
+Program(
+  BinaryExpr(
+    Definition,
+    AssignmentOp,
+    BinaryExpr(Definition, FunctionOp, BinaryExpr(Identifier, ArithmeticOp, Integer))))
+
+# Definitions in clause bodies
+
+if p then x = 1 else x = 2
+
+==>
+
+Program(
+  IfExpr(
+    if,
+    Identifier,
+    ThenClause(then, BinaryExpr(Definition, AssignmentOp, Integer)),
+    ElseClause(else, BinaryExpr(Definition, AssignmentOp, Integer))))
+
+# Definitions in a sequence
+
+(a = 1, b = 2)
+
+==>
+
+Program(
+  ParenExpr(
+    "(",
+    Sequence(
+      BinaryExpr(Definition, AssignmentOp, Integer),
+      ",",
+      BinaryExpr(Definition, AssignmentOp, Integer)),
+    ")"))
+
+# A method installation defines nothing, but its body may
+
+f(ZZ) := x -> 1
+
+==>
+
+Program(
+  BinaryExpr(
+    Application(Identifier, ParenExpr("(", BuiltinType, ")")),
+    AssignmentOp,
+    BinaryExpr(Definition, FunctionOp, Integer)))
+
+# Subscript, hash, and operator targets define nothing
+
+M_i = 3
+x#k = 3
+a + x = 3
+
+==>
+
+Program(
+  BinaryExpr(BinaryExpr(Identifier, AccessOp, Identifier), AssignmentOp, Integer),
+  BinaryExpr(BinaryExpr(Identifier, AccessOp, Identifier), AssignmentOp, Integer),
+  BinaryExpr(BinaryExpr(Identifier, ArithmeticOp, Identifier), AssignmentOp, Integer))
+
+# Indirect and augmented assignment define nothing
+
+x <- 3
+x += 1
+
+==>
+
+Program(
+  BinaryExpr(Identifier, AssignmentOp, Integer),
+  BinaryExpr(Identifier, AugmentedAssignmentOp, Integer))

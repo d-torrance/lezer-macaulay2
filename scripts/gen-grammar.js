@@ -136,6 +136,12 @@ function rowOperator(prefix, prec, syms, rules) {
   return `${prefix}${prec}`
 }
 
+// The operators that define a plain name on their left: `x = e`, `x := e`, and
+// `x -> e`.  `x <- e` assigns to the symbol that `x` evaluates to, and the
+// augmented operators update an existing variable, so neither defines `x`.  Their
+// row's right operand is `loose`, where a definition may begin (`a = b = c`).
+const DEFINING = ['=', ':=', '->']
+
 // --- BinaryExpr (one faithful alternative per group) ---
 function genBinaryExpr() {
   const rules = []
@@ -153,10 +159,17 @@ function genBinaryExpr() {
   // keeps the LR table from exploding.
   for (const g of groups) {
     const p = useP(g.precedence, g.associativity)
+    const assignment = g.symbols.includes('=')
     const rhs = TIGHT_ROWS.includes(g.precedence)
-      ? `(expr | ${tightName(g.precedence)})` : 'expr'
+      ? `(expr | ${tightName(g.precedence)})`
+      : assignment ? 'loose' : 'expr'
     const op = rowOperator('binOp', g.precedence, longestFirst(g.symbols), rules)
     alts.push(`  expr !${p} ${op} ${rhs}`)
+    if (assignment) {
+      const defining = g.symbols.filter(s => DEFINING.includes(SYNONYMS[s] ?? s))
+      const defOp = rowOperator('definitionOp', g.precedence, longestFirst(defining), rules)
+      rules.push(`definitionExpr[@name=BinaryExpr] { Definition !${p} ${defOp} loose }`)
+    }
   }
   return [...rules, '', `BinaryExpr {\n${alts.join(' |\n')}\n}`].join('\n')
 }
@@ -255,7 +268,7 @@ function genIdentifier() {
     .map(s => s.codePointAt(0)))]
   const math = MATH_RANGES.map(([a, b]) => complement(a, b, operatorChars.map(c => [c, c])))
   return [
-    `Identifier { $[a-zA-Z${letters}] ($[a-zA-Z0-9'$${letters}])* }`,
+    `identifier { $[a-zA-Z${letters}] ($[a-zA-Z0-9'$${letters}])* }`,
     `mathSymbol[@name=Identifier] { $[${math.join('')}] }`,
   ].join('\n\n  ')
 }
@@ -272,7 +285,8 @@ useP(ADJ_IDX, 'right')
 // --- @precedence block ---
 // Lezer reads @precedence from highest binding power to lowest (earlier entries
 // win).  M2's larger precedence numbers bind tighter, so emit numeric levels
-// DESCENDING.  `trailer` sits above everything so optional trailing clauses
+// DESCENDING.  `def` only settles Definition against Identifier (see `loose` in
+// the template).  `trailer` sits above the operators so optional trailing clauses
 // (`else`, ...) shift greedily; `pctl` sits below everything so control
 // constructs are the loosest, right-extending operands; `loopElse` is lower
 // still (see loopExpr in the template).
@@ -286,7 +300,7 @@ function genPrecedenceBlock() {
       if (assoc === 'right') return `  ${nm} @right`
       return `  ${nm}`
     })
-  return `@precedence {\n  trailer @right,\n${lines.join(',\n')},\n  pctl @right,\n  loopElse\n}`
+  return `@precedence {\n  def,\n  trailer @right,\n${lines.join(',\n')},\n  pctl @right,\n  loopElse\n}`
 }
 
 const generated = template
