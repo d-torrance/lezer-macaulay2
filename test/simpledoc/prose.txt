@@ -120,3 +120,21 @@ Text
 ==>
 
 Docstring(Section(Keyword, Prose))
+
+# A prose section led by Tree is a menu
+
+Acknowledgement
+  Tree
+    :Funding
+      * foo
+Text
+  Not a menu.
+  Tree
+
+==>
+
+Docstring(
+  Section(Keyword, Keyword,
+    Entry(Marker, Prose,
+      Entry(Marker, Program(Identifier)))),
+  Section(Keyword, Prose))
