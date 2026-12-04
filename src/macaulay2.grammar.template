@@ -21,7 +21,7 @@
 @external tokens rangeIntTokens from "./tokens.js" { RangeInteger[@name=Integer] }
 // Builtin names get their own nodes so styleTags can colour them.
 @external specialize { Identifier } builtinName from "./tokens.js" {
-  BuiltinConstant, BuiltinType, BuiltinFunction
+  Boolean, Nothing, BuiltinConstant, BuiltinType, BuiltinFunction
 }
 
 @detectDelim
@@ -48,7 +48,7 @@
 // matching M2 where `a, b` builds a Sequence.
 stmt { Sequence | expr }
 
-name { Identifier | mathSymbol | BuiltinConstant | BuiltinType | BuiltinFunction }
+name { Identifier | mathSymbol | Boolean | Nothing | BuiltinConstant | BuiltinType | BuiltinFunction }
 
 expr {
   name |

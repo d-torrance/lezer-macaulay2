@@ -1,10 +1,27 @@
 # Builtin constant
 
-true
+pi
 
 ==>
 
 Program(BuiltinConstant)
+
+# Booleans
+
+true
+false
+
+==>
+
+Program(Boolean, Boolean)
+
+# Null
+
+null
+
+==>
+
+Program(Nothing)
 
 # Builtin type
 
