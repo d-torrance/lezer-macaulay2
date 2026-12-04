@@ -1,3 +1,15 @@
+## 0.3.0 (2026-12-04)
+
+### Breaking changes
+
+`true` and `false` are now `Boolean` nodes, tagged `t.bool`, and `null` is a `Nothing` node, tagged `t.null`, rather than `BuiltinConstant`.
+
+A name that an assignment or a function defines is now a `Definition` node, tagged `t.definition(t.variableName)`, rather than `Identifier`. This covers the target of `x = e` or `x := e`, the parameters in `x -> e` and `(x, y) -> e`, and the names in `(a, b) = e`. Targets such as `x_i` and `f(ZZ)` define no name, and neither do `<-` and the augmented assignment operators, so those are unchanged.
+
+### Bug fixes
+
+An unterminated string now runs to the end of input, like an unterminated block comment, rather than becoming a syntax error with the rest of the input parsed as code.
+
 ## 0.2.0 (2026-12-04)
 
 ### Breaking changes
